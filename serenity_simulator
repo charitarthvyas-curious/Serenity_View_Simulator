@@ -1,0 +1,2757 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Interactive 3D & 2D solar, wind, Vastu, and floor-by-floor apartment advisor for Vaishnodevi Serenity View, Chichi, Surat (RERA: RAA15019)." />
+  <meta name="theme-color" content="#0b1120" />
+  <title>Vaishnodevi Serenity View — Flat &amp; Solar Advisor </title>
+  <style>
+    /* =====================================================================
+       CLEAN DESIGN SYSTEM — DARK (DEFAULT) & ARCHITECTURAL LIGHT THEME
+       Zero external CDNs. 100% self-contained for offline & GitHub Pages.
+       ===================================================================== */
+    :root {
+      --bg: #080d18;
+      --bg-grad: #111c33;
+      --surface: #0f172a;
+      --surface-2: #162238;
+      --surface-3: #1e2d48;
+      --border: #253451;
+      --border-soft: #1b2840;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --gold: #f59e0b;
+      --gold-bright: #fde047;
+      --gold-bg: rgba(245, 158, 11, 0.14);
+      --sky: #38bdf8;
+      --sky-bg: rgba(56, 189, 248, 0.14);
+      --good: #10b981;
+      --good-bg: rgba(16, 185, 129, 0.14);
+      --warn: #f97316;
+      --bad: #f43f5e;
+      --bad-bg: rgba(244, 63, 94, 0.13);
+      --violet: #a78bfa;
+      --canvas-bg: #070c16;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.36);
+      --radius: 14px;
+      --radius-sm: 9px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f3f6fb;
+      --bg-grad: #e6ecf5;
+      --surface: #ffffff;
+      --surface-2: #f4f7fb;
+      --surface-3: #e8eef7;
+      --border: #d0daea;
+      --border-soft: #e3eaf4;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+      --gold: #d97706;
+      --gold-bright: #b45309;
+      --gold-bg: rgba(217, 119, 6, 0.12);
+      --sky: #0284c7;
+      --sky-bg: rgba(2, 132, 199, 0.10);
+      --good: #059669;
+      --good-bg: rgba(5, 150, 105, 0.11);
+      --warn: #ea580c;
+      --bad: #e11d48;
+      --bad-bg: rgba(225, 29, 72, 0.09);
+      --violet: #7c3aed;
+      --canvas-bg: #0b1424; /* Keep solar canvases rich high-contrast */
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: linear-gradient(180deg, var(--bg-grad) 0%, var(--bg) 320px, var(--bg) 100%);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ---------- LAYOUT SHELL ---------- */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 18px;
+      box-shadow: var(--shadow);
+    }
+    .topbar-inner {
+      max-width: 1460px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .eyebrow {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 2px;
+    }
+    .title {
+      font-size: clamp(1.18rem, 2.2vw, 1.52rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+    .title span { color: var(--gold); font-weight: 700; }
+    .subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .pill {
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .pill b { color: var(--text); }
+
+    .notice-bar {
+      max-width: 1460px;
+      margin: 12px auto 0;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      background: var(--gold-bg);
+      border: 1px solid rgba(245, 158, 11, 0.38);
+      color: var(--text);
+      font-size: 11.8px;
+      line-height: 1.45;
+    }
+    .notice-bar b { color: var(--gold-bright); }
+
+    .wrap {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 18px 18px 50px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    #errBox {
+      display: none;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: #450a0a;
+      border: 1px solid #ef4444;
+      color: #fee2e2;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    /* ---------- CARDS & SECTION HEADERS ---------- */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .card-head {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border-soft);
+      background: var(--surface-2);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 99px;
+      background: var(--gold);
+      color: #090d16;
+      font-weight: 800;
+      font-size: 11px;
+      margin-right: 7px;
+      flex-shrink: 0;
+    }
+    .card-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+    }
+    .card-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      padding-left: 29px;
+    }
+    .card-sub.no-pad { padding-left: 0; }
+    .card-foot {
+      padding: 10px 14px;
+      border-top: 1px solid var(--border-soft);
+      background: var(--surface-2);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+    .card-foot b { color: var(--text); }
+
+    /* ---------- BUTTONS & CONTROLS ---------- */
+    .btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 11.8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+    .btn:hover { border-color: var(--sky); }
+    .btn.active {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #090d16;
+      font-weight: 800;
+    }
+    .btn.play {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #fff;
+      min-width: 76px;
+    }
+    .btn.play.playing {
+      background: #dc2626;
+      border-color: #dc2626;
+    }
+    .btn-chip {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 11.8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .btn-chip:hover { border-color: var(--sky); color: var(--text); }
+    .btn-chip.active {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #090d16;
+      font-weight: 800;
+    }
+
+    .seg {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .seg button {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 11.6px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+    .seg button:hover { color: var(--text); }
+    .seg button.active {
+      background: var(--gold);
+      color: #090d16;
+      font-weight: 800;
+    }
+    .seg button.active-sky {
+      background: var(--sky);
+      color: #fff;
+      font-weight: 800;
+    }
+
+    select {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 7px;
+      padding: 5px 9px;
+      font-size: 11.6px;
+      cursor: pointer;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      background: var(--surface-3);
+      border-radius: 99px;
+      flex: 1;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: var(--gold);
+      border: 2px solid var(--surface);
+      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: var(--gold);
+      border: 2px solid var(--surface);
+      cursor: pointer;
+    }
+
+    /* ---------- PODIUM (TOP 3 ANSWER) ---------- */
+    .podium-wrap {
+      padding: 15px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+    .profile-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+    .profile-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+    .podium-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 13px;
+    }
+    @media (max-width: 960px) { .podium-grid { grid-template-columns: 1fr; } }
+
+    .p-card {
+      border-radius: 12px;
+      padding: 14px 15px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .p-card:hover { transform: translateY(-2px); border-color: var(--sky); }
+    .p-card.rank-1 {
+      border-color: var(--good);
+      background: linear-gradient(155deg, var(--good-bg) 0%, var(--surface-2) 60%);
+    }
+    .p-card.rank-2 {
+      border-color: var(--sky);
+      background: linear-gradient(155deg, var(--sky-bg) 0%, var(--surface-2) 60%);
+    }
+    .p-card.rank-3 {
+      border-color: rgba(245, 158, 11, 0.55);
+      background: linear-gradient(155deg, var(--gold-bg) 0%, var(--surface-2) 60%);
+    }
+    .p-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .p-tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 99px;
+      margin-bottom: 5px;
+    }
+    .rank-1 .p-tag { background: var(--good-bg); color: var(--good); border: 1px solid var(--good); }
+    .rank-2 .p-tag { background: var(--sky-bg); color: var(--sky); border: 1px solid var(--sky); }
+    .rank-3 .p-tag { background: var(--gold-bg); color: var(--gold-bright); border: 1px solid var(--gold); }
+    .p-unit { font-size: 1.18rem; font-weight: 800; color: var(--text); line-height: 1.15; }
+    .p-sub { font-size: 11.6px; color: var(--text-muted); margin-top: 2px; }
+    .p-score { text-align: right; font-family: var(--mono); line-height: 1; }
+    .p-score strong { font-size: 1.7rem; font-weight: 800; color: var(--text); }
+    .rank-1 .p-score strong { color: var(--good); }
+    .rank-2 .p-score strong { color: var(--sky); }
+    .rank-3 .p-score strong { color: var(--gold-bright); }
+    .p-score small { display: block; font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+
+    .p-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .stat-mini {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 7px;
+      padding: 5px 4px;
+      text-align: center;
+    }
+    .stat-mini span { display: block; font-size: 9px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .stat-mini b { font-size: 11.5px; color: var(--text); font-family: var(--mono); }
+    .p-why { font-size: 11.6px; color: var(--text); line-height: 1.44; }
+    .p-catch { font-size: 11px; color: var(--bad); line-height: 1.4; }
+    .p-btn {
+      margin-top: auto;
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 11.8px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+    .p-btn:hover { background: var(--sky); border-color: var(--sky); color: #fff; }
+
+    /* ---------- SIMULATOR CONTROLS ---------- */
+    .ctrl-deck {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      background: var(--surface);
+    }
+    .ctrl-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 14px;
+    }
+    .floor-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 260px;
+      padding: 6px 11px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+    }
+    .mono-val {
+      font-family: var(--mono);
+      font-weight: 800;
+      font-size: 12px;
+      color: var(--gold-bright);
+      white-space: nowrap;
+    }
+    .fl-status {
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 99px;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    details.adv-panel {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      overflow: hidden;
+    }
+    details.adv-panel summary {
+      padding: 8px 12px;
+      font-size: 11.8px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    details.adv-panel summary::-webkit-details-marker { display: none; }
+    details.adv-panel summary::after { content: "▾ Show Settings"; font-size: 10.5px; color: var(--sky); font-weight: 600; }
+    details.adv-panel[open] summary::after { content: "▴ Hide Settings"; }
+    .adv-body {
+      padding: 10px 12px 12px;
+      border-top: 1px solid var(--border-soft);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      font-size: 11.6px;
+    }
+    .adv-grp h5 {
+      font-size: 9.8px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .adv-grp h5.danger { color: var(--bad); }
+    .chk-line {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 5px;
+      cursor: pointer;
+      color: var(--text);
+      user-select: none;
+    }
+    .chk-line input { accent-color: var(--gold); width: 14px; height: 14px; cursor: pointer; }
+    .chk-line.risk input { accent-color: var(--bad); }
+
+    /* ---------- SIMULATOR STAGE ---------- */
+    .stage-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.48fr) minmax(300px, 1fr);
+      gap: 0;
+    }
+    @media (max-width: 1060px) { .stage-grid { grid-template-columns: 1fr; } }
+
+    .main-stage-col {
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--border-soft);
+    }
+    @media (max-width: 1060px) {
+      .main-stage-col { border-right: none; border-bottom: 1px solid var(--border-soft); }
+    }
+    .stage-bar {
+      padding: 9px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border-soft);
+      font-size: 11.6px;
+    }
+    .canvas-box {
+      position: relative;
+      width: 100%;
+      height: 460px;
+      background: var(--canvas-bg);
+    }
+    @media (max-width: 640px) { .canvas-box { height: 340px; } }
+    .canvas-box canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+    .hud-tl {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(8, 13, 24, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 9px;
+      padding: 7px 10px;
+      color: #f1f5f9;
+      font-size: 11px;
+      line-height: 1.48;
+      pointer-events: none;
+      backdrop-filter: blur(4px);
+    }
+    .hud-tl b { color: #fde047; font-family: var(--mono); }
+    .cam-btns {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: flex;
+      gap: 4px;
+    }
+    .cam-btns button {
+      background: rgba(8, 13, 24, 0.86);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      color: #f1f5f9;
+      border-radius: 6px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .cam-btns button:hover { border-color: #38bdf8; }
+    .hud-hint {
+      position: absolute;
+      bottom: 9px;
+      left: 10px;
+      background: rgba(8, 13, 24, 0.78);
+      color: #cbd5e1;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 10px;
+      pointer-events: none;
+    }
+    .legend {
+      padding: 9px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      font-size: 10.8px;
+      color: var(--text-muted);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border-soft);
+    }
+    .lg { display: inline-flex; align-items: center; gap: 5px; }
+    .sw { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+    /* Side column: vertical section + floor curve */
+    .side-col { display: flex; flex-direction: column; }
+    .side-block { display: flex; flex-direction: column; }
+    .side-block + .side-block { border-top: 1px solid var(--border-soft); }
+    .sec-canvas-box {
+      position: relative;
+      width: 100%;
+      height: 245px;
+      background: var(--canvas-bg);
+    }
+    .sec-canvas-box canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .curve-box {
+      padding: 8px 10px 6px;
+      background: var(--canvas-bg);
+      height: 175px;
+    }
+
+    /* ---------- BLUEPRINT + REPORT CARD ---------- */
+    .split-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      gap: 18px;
+    }
+    @media (max-width: 1020px) { .split-2 { grid-template-columns: 1fr; } }
+
+    .bp-body {
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .bp-note {
+      font-size: 11.4px;
+      color: var(--text-muted);
+      background: var(--surface-2);
+      border: 1px solid var(--border-soft);
+      border-radius: 9px;
+      padding: 9px 11px;
+      line-height: 1.48;
+    }
+    .bp-note b { color: var(--text); }
+
+    .report-body {
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .r-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .r-title { font-size: 1.24rem; font-weight: 800; color: var(--text); }
+    .r-sub { font-size: 11.6px; color: var(--text-muted); margin-top: 2px; }
+    .r-score {
+      min-width: 68px;
+      padding: 6px 12px;
+      border-radius: 12px;
+      text-align: center;
+      font-family: var(--mono);
+      border: 1px solid var(--border);
+    }
+    .r-score strong { display: block; font-size: 1.42rem; line-height: 1.05; }
+    .r-score small { font-size: 9.5px; color: var(--text-muted); }
+
+    .fl-cmp { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .fl-cmp button {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 6px;
+      cursor: pointer;
+      color: var(--text);
+      transition: all 0.13s;
+    }
+    .fl-cmp button:hover { border-color: var(--sky); }
+    .fl-cmp button.active { border-color: var(--gold); background: var(--gold-bg); }
+    .fl-cmp button b { display: block; font-size: 10.5px; color: var(--text-muted); }
+    .fl-cmp button span { display: block; font-size: 12.5px; font-weight: 800; font-family: var(--mono); color: var(--text); }
+    .fl-cmp button small { font-size: 9.6px; color: var(--text-muted); }
+
+    .tl-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border-soft);
+      border-radius: 9px;
+      padding: 10px 12px;
+    }
+    .tl-strip { display: flex; height: 13px; border-radius: 4px; overflow: hidden; border: 1px solid var(--border); margin-top: 2px; }
+    .tl-seg { flex: 1; }
+    .tl-axis { display: flex; justify-content: space-between; font-size: 9.5px; color: var(--text-muted); margin-top: 3px; font-family: var(--mono); }
+
+    .bars { display: flex; flex-direction: column; gap: 6px; }
+    .bar-line { display: flex; justify-content: space-between; font-size: 11.4px; margin-bottom: 2px; }
+    .bar-track { height: 7px; border-radius: 99px; background: var(--surface-3); overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 99px; transition: width 0.25s ease; }
+
+    .vastu-box {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-soft);
+      border-radius: 9px;
+      padding: 10px;
+      font-size: 11.2px;
+    }
+    .vastu-box span { display: block; font-size: 9.4px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+    .vastu-box b { color: var(--text); }
+
+    .pc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 580px) { .pc-grid { grid-template-columns: 1fr; } }
+    .pc {
+      background: var(--surface-2);
+      border: 1px solid var(--border-soft);
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: 11.2px;
+    }
+    .pc h5 { font-size: 9.8px; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+    .pc.pro h5 { color: var(--good); }
+    .pc.con h5 { color: var(--bad); }
+    .pc ul { padding-left: 15px; display: flex; flex-direction: column; gap: 3px; color: var(--text-muted); }
+
+    /* ---------- HEATMAP & TABLE ---------- */
+    .scroll-x { overflow-x: auto; padding: 12px 14px; }
+    .hm { width: 100%; border-collapse: separate; border-spacing: 4px; min-width: 740px; font-size: 11px; }
+    .hm th { padding: 4px; font-size: 10.5px; color: var(--text-muted); text-align: center; }
+    .hm th:first-child, .hm td:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 4;
+      background: var(--surface);
+      text-align: left;
+      padding: 5px 10px;
+      min-width: 126px;
+      border-radius: 7px;
+    }
+    .hm-btn {
+      width: 100%;
+      height: 40px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--mono);
+      transition: transform 0.1s;
+    }
+    .hm-btn:hover { transform: scale(1.06); border-color: var(--sky); }
+    .hm-btn.sel { outline: 2.5px solid var(--gold); outline-offset: -1px; }
+    .hm-btn b { font-size: 12px; line-height: 1; }
+    .hm-btn span { font-size: 8.6px; opacity: 0.85; margin-top: 2px; }
+    .hm-top { background: rgba(16, 185, 129, 0.22); border-color: rgba(16, 185, 129, 0.5); color: var(--good); }
+    .hm-good { background: rgba(56, 189, 248, 0.18); border-color: rgba(56, 189, 248, 0.45); color: var(--sky); }
+    .hm-mid { background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.42); color: var(--gold-bright); }
+    .hm-low { background: rgba(244, 63, 94, 0.15); border-color: rgba(244, 63, 94, 0.4); color: var(--bad); }
+    .hm-na { background: var(--surface-2); border-color: var(--border-soft); color: var(--text-dim); cursor: default; }
+
+    .tbl-wrap { overflow-x: auto; max-height: 410px; }
+    table.lb { width: 100%; border-collapse: collapse; min-width: 880px; font-size: 11.7px; }
+    table.lb th {
+      position: sticky;
+      top: 0;
+      z-index: 4;
+      background: var(--surface-2);
+      color: var(--text-muted);
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      white-space: nowrap;
+      user-select: none;
+    }
+    table.lb th:hover { color: var(--text); }
+    table.lb td { padding: 8px 10px; border-bottom: 1px solid var(--border-soft); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    table.lb tbody tr { cursor: pointer; }
+    table.lb tbody tr:hover { background: var(--sky-bg); }
+    table.lb tbody tr.sel { background: var(--gold-bg); }
+    .t-good { color: var(--good); font-weight: 700; }
+    .t-sky { color: var(--sky); font-weight: 600; }
+    .t-warn { color: var(--gold-bright); font-weight: 600; }
+    .t-bad { color: var(--bad); font-weight: 600; }
+    .badge-r { font-size: 9px; padding: 1px 5px; border-radius: 4px; background: rgba(167,139,250,0.2); color: var(--violet); font-weight: 700; margin-left: 4px; }
+    .badge-t { font-size: 9px; padding: 1px 5px; border-radius: 4px; background: var(--bad-bg); color: var(--bad); font-weight: 700; margin-left: 4px; }
+
+    /* ---------- GLOSSARY & CHECKLIST ---------- */
+    .gloss-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      padding: 13px 15px;
+    }
+    @media (max-width: 960px) { .gloss-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 540px) { .gloss-grid { grid-template-columns: 1fr; } }
+    .gl-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border-soft);
+      border-radius: 9px;
+      padding: 10px 11px;
+      font-size: 11.3px;
+      color: var(--text-muted);
+    }
+    .gl-item b { display: block; color: var(--text); margin-bottom: 3px; font-size: 11.8px; }
+
+    .chk-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      padding: 14px 15px;
+    }
+    @media (max-width: 820px) { .chk-grid { grid-template-columns: 1fr; } }
+    .chk-card {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-soft);
+      font-size: 11.6px;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .chk-card:hover { border-color: var(--sky); }
+    .chk-card.done { opacity: 0.58; }
+    .chk-card.done b { text-decoration: line-through; }
+    .chk-card input { width: 15px; height: 15px; margin-top: 2px; accent-color: var(--good); cursor: pointer; flex-shrink: 0; }
+    .chk-card b { display: block; color: var(--text); margin-bottom: 2px; }
+
+    footer {
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-dim);
+      padding-top: 4px;
+    }
+
+    /* Clean print styling for family review meetings */
+    @media print {
+      .ctrl-deck, .cam-btns, .hud-hint, #themeBtn, #playBtn { display: none !important; }
+      body { background: #fff !important; color: #000 !important; }
+      .card { break-inside: avoid; box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- CLEAN TOP BAR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <div class="eyebrow">Personal Family Property Advisor</div>
+        <h1 class="title">Vaishnodevi Serenity View <span>— Flat &amp; Solar Advisor</span></h1>
+        <p class="subtitle">Chichi, Surat (21.2443° N, 72.7513° E) • RERA: RAA15019 • Floors 1–13 • ERA5 Wind &amp; Monsoon Calibrated</p>
+      </div>
+      <div class="top-actions">
+        <span class="pill">A+B: <b>13 Fl.</b></span>
+        <span class="pill">C+D+E: <b>12 Fl.</b></span>
+        <span class="pill">F+G: <b>13 Fl. (RERA)</b></span>
+        <button class="btn" id="themeBtn" title="Switch Light / Dark theme">☀ Light Mode</button>
+      </div>
+    </div>
+    <div class="notice-bar">
+      <b>Important Note:</b> Uses only the official <b>building LAYOUT PLAN.pdf</b> + Black Ink 3BHK/4BHK plans (ignores the mismatched <i>Sahajanand Luxuria</i> brochure). <b>BLDG F+G</b> is registered at <b>44.83 m (13 Fl.)</b> on GUJRERA. Visit the site with a phone compass to confirm exact road angle inside <i>Settings</i> below.
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div id="errBox"></div>
+
+    <!-- STEP 1: INSTANT ANSWER (TOP 3 PICKS) -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title"><span class="step-badge">1</span>Best Flat &amp; Floor Recommendation</div>
+          <div class="card-sub">Choose what matters most to your family — top picks update live across every floor.</div>
+        </div>
+        <span class="pill" id="verdictTag">Excludes Refuge (5,7,11) &amp; Top Roof</span>
+      </div>
+      <div class="podium-wrap">
+        <div class="profile-row" id="profileBar">
+          <span class="profile-lbl">Priority:</span>
+          <button class="btn-chip active" data-profile="BALANCED">Balanced (Recommended)</button>
+          <button class="btn-chip" data-profile="SUN">Max Sunlight</button>
+          <button class="btn-chip" data-profile="THERMAL">Cool Summer</button>
+          <button class="btn-chip" data-profile="QUIET">Quietest</button>
+          <button class="btn-chip" data-profile="VASTU">Best Vastu</button>
+        </div>
+        <div class="podium-grid" id="podiumGrid"></div>
+      </div>
+    </section>
+
+    <!-- STEP 2: INTERACTIVE 3D / 2D SUN SIMULATOR -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title"><span class="step-badge">2</span>Interactive Sun &amp; Shadow Simulator</div>
+          <div class="card-sub">Watch real Surat sun rays across any season, time of day, and floor height.</div>
+        </div>
+        <div class="seg" id="viewModeGroup">
+          <button class="active" data-view="ISO3D">3D View</button>
+          <button data-view="PLAN2D">2D Map</button>
+        </div>
+      </div>
+
+      <!-- Crisp, uncluttered primary controls -->
+      <div class="ctrl-deck">
+        <div class="ctrl-row">
+          <div class="seg" id="modeGroup">
+            <button class="active" data-mode="COMBINED">Combined (2+2 BHK)</button>
+            <button data-mode="SINGLE">Single 2BHK</button>
+          </div>
+          <div class="seg" id="layoutGroup">
+            <button class="active-sky" data-layout="3BHK">3 BHK (Real Store)</button>
+            <button data-layout="4BHK">4 BHK (Small Store)</button>
+          </div>
+          <div class="floor-box">
+            <span style="font-size:11.6px; font-weight:700;">Floor:</span>
+            <input type="range" id="floorSlider" min="1" max="13" step="1" value="9" />
+            <span class="mono-val" id="floorReadout">9th Fl. (31.1m)</span>
+            <span class="fl-status" id="floorBadge">PRIME</span>
+            <div style="display:flex; gap:4px; margin-left:auto;">
+              <button class="btn fl-quick" style="padding:4px 8px; font-size:10.8px;" data-fl="1">1st</button>
+              <button class="btn fl-quick" style="padding:4px 8px; font-size:10.8px;" data-fl="6">6th</button>
+              <button class="btn fl-quick active" style="padding:4px 8px; font-size:10.8px;" data-fl="9">9th</button>
+              <button class="btn fl-quick" style="padding:4px 8px; font-size:10.8px;" data-fl="10">10th</button>
+              <button class="btn fl-quick" style="padding:4px 8px; font-size:10.8px;" data-fl="13">13th</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="ctrl-row">
+          <div style="display:flex; flex-wrap:wrap; gap:5px;" id="seasonGroup">
+            <button class="btn season-btn active" data-day="355">Winter (Dec 21)</button>
+            <button class="btn season-btn" data-day="80">Mar / Sep Equinox</button>
+            <button class="btn season-btn" data-day="172">Summer (Jun 21)</button>
+          </div>
+          <div style="display:flex; align-items:center; gap:9px; flex:1; min-width:250px;">
+            <button id="playBtn" class="btn play">▶ Play</button>
+            <input type="range" id="timeSlider" min="330" max="1170" step="5" value="615" />
+            <span class="mono-val" id="timeLabel" style="min-width:74px; text-align:right;">10:15 AM</span>
+            <button class="btn" id="speedBtn" style="padding:6px 9px;">3×</button>
+          </div>
+        </div>
+
+        <!-- Collapsible Advanced Settings (keeps novice view ultra-clean!) -->
+        <details class="adv-panel">
+          <summary>Advanced Physics, Neighbor "What-If" Tests &amp; Compass Angle</summary>
+          <div class="adv-body">
+            <div class="adv-grp">
+              <h5>Real-World Sunlight Physics</h5>
+              <label class="chk-line"><input type="checkbox" id="chkOverhang" checked /> Window sunshades (0.6m–1.57m)</label>
+              <label class="chk-line"><input type="checkbox" id="chkParapet" checked /> 1.2m balcony parapet wall</label>
+              <label class="chk-line"><input type="checkbox" id="chkHaze" checked /> Trees &amp; horizon haze (&lt;12°)</label>
+              <label class="chk-line"><input type="checkbox" id="chkMonsoon" checked /> Discount Jun–Sep monsoon clouds</label>
+              <label class="chk-line"><input type="checkbox" id="chkCornerWin" /> Add 2nd window in corner bedrooms</label>
+            </div>
+            <div class="adv-grp">
+              <h5 class="danger">Future Risk Stress Tests</h5>
+              <label class="chk-line risk"><input type="checkbox" id="chkFG13" checked /> BLDG F+G = 13 Fl. (RERA 44.83m)</label>
+              <label class="chk-line risk"><input type="checkbox" id="chkNbW" /> Add future 40m West neighbor tower</label>
+              <label class="chk-line risk"><input type="checkbox" id="chkNbE" /> Add future 40m East neighbor tower</label>
+              <label class="chk-line risk"><input type="checkbox" id="chkNbN" /> Add future 40m North neighbor tower</label>
+            </div>
+            <div class="adv-grp">
+              <h5>2D Map Overlays</h5>
+              <label class="chk-line"><input type="checkbox" id="chkWind" checked /> Seasonal prevailing wind arrows</label>
+              <label class="chk-line"><input type="checkbox" id="chkNoise" /> Road / gate / banquet noise zones</label>
+              <label class="chk-line"><input type="checkbox" id="chkBugs" /> STP / Septic / OTS bug risk zones</label>
+            </div>
+            <div class="adv-grp">
+              <h5>Site North Compass Calibration</h5>
+              <p style="font-size:10.8px; color:var(--text-muted); margin-bottom:6px; line-height:1.38;">
+                If Google Earth shows the 15m South road tilted off true East–West, adjust here to rotate sunlight angles.
+              </p>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <input type="range" id="tiltSlider" min="-20" max="20" step="1" value="0" />
+                <span class="mono-val" id="tiltLabel" style="min-width:38px; text-align:right;">0°</span>
+              </div>
+              <div style="display:flex; align-items:center; gap:6px; margin-top:7px;">
+                <span style="font-size:10.8px; color:var(--text-muted);">Day of year:</span>
+                <input type="range" id="daySlider" min="1" max="365" value="355" />
+                <span class="mono-val" id="dateLabel" style="color:var(--sky); min-width:46px; text-align:right;">Dec 21</span>
+              </div>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Visual Stage -->
+      <div class="stage-grid">
+        <div class="main-stage-col">
+          <div class="stage-bar">
+            <span id="stageHintText"><b>3D Orbit:</b> Drag to rotate around towers • Glowing block = selected flat</span>
+            <span style="font-size:10.8px; color:var(--text-muted); font-family:var(--mono);" id="solarNoonHint">Solar noon ≈ 12:39 PM IST</span>
+          </div>
+          <div class="canvas-box">
+            <canvas id="mainCanvas"></canvas>
+            <div class="hud-tl" id="sunHud"></div>
+            <div class="cam-btns" id="camBtns">
+              <button id="btnZoomIn" title="Zoom In">+</button>
+              <button id="btnZoomOut" title="Zoom Out">−</button>
+              <button id="btnResetCam" title="Reset Angle">Reset</button>
+            </div>
+            <div class="hud-hint" id="hudHint">Drag to spin • Pinch/buttons to zoom</div>
+          </div>
+          <div class="legend">
+            <span class="lg"><i class="sw" style="background:#fde047;"></i>Direct Sun on Glass</span>
+            <span class="lg"><i class="sw" style="background:#fb923c;"></i>Clipped by Shade/Parapet</span>
+            <span class="lg"><i class="sw" style="background:#0ea5e9;"></i>Open Sky Shade</span>
+            <span class="lg"><i class="sw" style="background:#1e293b; border:1px solid #64748b;"></i>Blocked by Tower</span>
+            <span class="lg"><i class="sw" style="background:#10b981;"></i>Selected Flat</span>
+            <span class="lg"><i class="sw" style="background:#f43f5e;"></i>STP / Gate / Future Bldg</span>
+          </div>
+        </div>
+
+        <div class="side-col">
+          <div class="side-block">
+            <div class="stage-bar">
+              <b>Side-View Sun Proof</b>
+              <select id="sectionFaceSelect"></select>
+            </div>
+            <div class="sec-canvas-box">
+              <canvas id="sectionCanvas"></canvas>
+            </div>
+            <div class="card-foot" id="sectionVerdict"></div>
+          </div>
+          <div class="side-block" style="flex:1;">
+            <div class="stage-bar">
+              <b>Winter Sun by Floor (Dec 21)</b>
+              <span style="font-size:10.3px; color:var(--text-muted);">Click a bar to jump</span>
+            </div>
+            <div class="curve-box" id="floorCurveWrap"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 3: COMPASS BLUEPRINT & REPORT CARD -->
+    <section class="split-2">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title"><span class="step-badge">3</span>Floor Plan (North ↑ Always Up)</div>
+            <div class="card-sub" id="bpSub">Exact orientation matched to the sanctioned building plans</div>
+          </div>
+          <span class="pill" id="bpTag">3 BHK</span>
+        </div>
+        <div class="bp-body" id="blueprintWrap"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title"><span class="step-badge">4</span>Selected Flat Report Card</div>
+            <div class="card-sub" id="dosSub">Plain-English scores across sunlight, breeze, quietness &amp; Vastu</div>
+          </div>
+          <span class="pill" id="rankPill">Rank #—</span>
+        </div>
+        <div class="report-body" id="dossierBody"></div>
+      </div>
+    </section>
+
+    <!-- STEP 4: FLOOR × UNIT MATRIX -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title"><span class="step-badge">5</span>All-Floors Quick Map (Click Any Box)</div>
+          <div class="card-sub">Top number = Score out of 100 • Bottom = Dec 21 winter sun hours • <b>R</b> = Refuge landing floor</div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:6px; font-size:10.5px;">
+          <span class="pill" style="color:var(--good); border-color:var(--good);">≥76 Optimal</span>
+          <span class="pill" style="color:var(--sky); border-color:var(--sky);">64–75 Good</span>
+          <span class="pill" style="color:var(--gold-bright); border-color:var(--gold);">50–63 Fair</span>
+          <span class="pill" style="color:var(--bad); border-color:var(--bad);">&lt;50 Avoid</span>
+        </div>
+      </div>
+      <div class="scroll-x" id="heatmapWrap"></div>
+      <div class="card-foot" id="heatmapFoot"></div>
+    </section>
+
+    <!-- STEP 5: FULL SORTABLE TABLE -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title"><span class="step-badge">6</span>Full Comparison Table</div>
+          <div class="card-sub">Click any column header to sort • Click any row to inspect in 3D above</div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+          <select id="tblScope">
+            <option value="TOP_ALL">Top 36 Across All Floors</option>
+            <option value="CURRENT_FL">Current Floor Only</option>
+          </select>
+          <select id="tblType">
+            <option value="ALL">All Units</option>
+            <option value="OUTER">Outer Corners Only</option>
+            <option value="INNER">Inner OTS Only</option>
+          </select>
+          <label class="chk-line" style="margin:0; font-size:11.2px;"><input type="checkbox" id="chkSkipRefuge" checked /> Hide Refuge</label>
+          <label class="chk-line" style="margin:0; font-size:11.2px;"><input type="checkbox" id="chkSkipTop" checked /> Hide Top Roof</label>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table class="lb" id="rankTable">
+          <thead>
+            <tr>
+              <th data-sort="globalRank">#</th>
+              <th data-sort="label">Flat / Pair</th>
+              <th data-sort="floor">Floor</th>
+              <th data-sort="exposed">Open Sides</th>
+              <th data-sort="sunJun">Jun (h)</th>
+              <th data-sort="sunEq">Eq (h)</th>
+              <th data-sort="sunDec">Dec (h)</th>
+              <th data-sort="sunAvg">Avg (h)</th>
+              <th data-sort="vent">Wind</th>
+              <th data-sort="noise">Quiet</th>
+              <th data-sort="hygiene">Clean</th>
+              <th data-sort="thermal">Cool</th>
+              <th data-sort="vastu">Vastu</th>
+              <th data-sort="resale">Resale</th>
+              <th data-sort="total">Score ▾</th>
+            </tr>
+          </thead>
+          <tbody id="rankTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- STEP 6: NOVICE GUIDE & CHECKLIST -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title"><span class="step-badge">7</span>Quick Guide (Plain English)</div>
+          <div class="card-sub no-pad" style="padding-left:29px;">Four key building terms explained simply for family discussions.</div>
+        </div>
+      </div>
+      <div class="gloss-grid">
+        <div class="gl-item"><b>Why Dec 21 Winter Sun Matters Most</b>In winter, the Surat sun stays lowest in the South sky (45° max). If a flat gets good sun on Dec 21, it usually gets great daylight all year round.</div>
+        <div class="gl-item"><b>What is an OTS Shaft?</b>A narrow hollow pipe-like lightwell (~3.8 × 5.3m, 12 floors deep) shared by ~48 flats' kitchens and toilets. Traps cooking smells, dampness, echo, and insects.</div>
+        <div class="gl-item"><b>What is a Refuge Floor?</b>Floors 5, 7, and 11 hold emergency fire-safety landing areas beside the stairs. Avoid them if you prefer fewer people near your landing and better resale.</div>
+        <div class="gl-item"><b>Surat's Real Wind Direction</b>ERA5 2021–2025 data shows <b>43.9%</b> of annual winds blow from <b>SW/WSW</b> (sea breeze) vs only <b>3.3%</b> from East/SE. West-facing corners ventilate best — but need heat film &amp; rain tracks.</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title"><span class="step-badge">8</span>Before-Booking Checklist</div>
+          <div class="card-sub">Ticks save automatically in your browser so you can take this on your phone to the site.</div>
+        </div>
+        <span class="pill" id="chkProgress">0 / 8 checked</span>
+      </div>
+      <div class="chk-grid" id="checklistGrid"></div>
+    </section>
+
+    <footer>
+      Vaishnodevi Serenity View (Chichi, Surat) • Built from SMC-sanctioned layout drawings, GUJRERA filings (RAA15019), Black Ink 14-02-2026 combined plans &amp; ECMWF ERA5 2021–2025 climate data. Verify all legal dimensions and neighboring plot FSI before signing. Created by Charitarth Vyas with Gemini
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      function showErr(msg) {
+        const el = document.getElementById("errBox");
+        if (el) { el.style.display = "block"; el.textContent = "Error: " + msg; }
+      }
+
+      /* =====================================================================
+         1. SITE GEOMETRY (meters; x = East, y = North; SW plot corner = 0,0)
+         ===================================================================== */
+      const LAT = 21.244301;
+      const LON = 72.751294;
+      const TZ = 5.5;
+      const PLOT_W = 83.17;
+      const PLOT_H = 92.83;
+      const REFUGE = new Set([5, 7, 11]);
+      const STORAGE_KEY = "serenity_view_checklist_v1";
+      const THEME_KEY = "serenity_view_theme_v1";
+
+      function slabZ(fl) { return 5.18 + (fl - 1) * 3.05; }
+      function evalZ(fl) { return slabZ(fl) + 1.50; }
+
+      function maxFloorsMap() {
+        const fg13 = document.getElementById("chkFG13").checked;
+        return { A: 13, B: 13, C: 12, D: 12, E: 12, F: fg13 ? 13 : 12, G: fg13 ? 13 : 12 };
+      }
+
+      function baseTowers() {
+        const fgH = document.getElementById("chkFG13").checked ? 44.83 : 41.78;
+        return [
+          { id: "A", wing: "A", x0: 8.53,  y0: 10.68,  x1: 24.05, y1: 34.265, h: 44.83 },
+          { id: "B", wing: "B", x0: 8.53,  y0: 34.265, x1: 24.05, y1: 57.85,  h: 44.83 },
+          { id: "G", wing: "G", x0: 59.86, y0: 10.68,  x1: 75.38, y1: 34.265, h: fgH },
+          { id: "F", wing: "F", x0: 59.86, y0: 34.265, x1: 75.38, y1: 57.85,  h: fgH },
+          { id: "C", wing: "C", x0: 8.53,  y0: 70.04,  x1: 32.05, y1: 85.56,  h: 41.78 },
+          { id: "D", wing: "D", x0: 32.05, y0: 70.04,  x1: 55.57, y1: 85.56,  h: 41.78 },
+          { id: "E", wing: "E", x0: 55.57, y0: 70.04,  x1: 79.09, y1: 85.56,  h: 41.78 },
+          { id: "H", label: "Hall H", x0: 33.05, y0: 12.27, x1: 47.68, y1: 22.23, h: 5.18, isBanquet: true }
+        ];
+      }
+
+      const NEIGHBORS = {
+        W: { id: "NB_W", label: "40m West Bldg",  x0: -22.0, y0: 6.0,  x1: -2.0,  y1: 80.0,  h: 40.0, isNb: true },
+        E: { id: "NB_E", label: "40m East Bldg",  x0: 85.5,  y0: 6.0,  x1: 105.5, y1: 80.0,  h: 40.0, isNb: true },
+        N: { id: "NB_N", label: "40m North Bldg", x0: 6.0,   y0: 95.5, x1: 82.0,  y1: 115.5, h: 40.0, isNb: true }
+      };
+
+      const UTIL = {
+        cop:    { x0: 30.05, y0: 28.73, x1: 53.86, y1: 63.81, label: "C.O.P. Garden" },
+        stp:    { x0: 1.8,   y0: 69.8,  x1: 7.5,   y1: 79.8,  label: "STP" },
+        septic: { x0: 1.8,   y0: 81.2,  x1: 6.9,   y1: 87.7,  label: "Septic" },
+        ugwt:   { x0: 26.0,  y0: 87.0,  x1: 67.0,  y1: 91.5,  label: "Water Tank" },
+        ramp:   { x0: 55.65, y0: 57.95, x1: 75.38, y1: 63.45, label: "Ramp 1:7" },
+        gate:   { x0: 75.38, y0: 0.2,   x1: 82.0,  y1: 10.68, label: "GATE" },
+        ots: [
+          { x0: 14.4,  y0: 31.6, x1: 18.18, y1: 36.92 },
+          { x0: 65.73, y0: 31.6, x1: 69.51, y1: 36.92 },
+          { x0: 29.4,  y0: 75.9, x1: 34.71, y1: 79.68 },
+          { x0: 52.9,  y0: 75.9, x1: 58.21, y1: 79.68 }
+        ]
+      };
+
+      const DIR = { N: { nx: 0, ny: 1 }, E: { nx: 1, ny: 0 }, S: { nx: 0, ny: -1 }, W: { nx: -1, ny: 0 } };
+
+      const PROFILES = {
+        BALANCED: { label: "Balanced",     sun: 0.26, vent: 0.18, noise: 0.14, hygiene: 0.14, thermal: 0.10, vastu: 0.10, resale: 0.08 },
+        SUN:      { label: "Max Sunlight", sun: 0.48, vent: 0.14, noise: 0.10, hygiene: 0.10, thermal: 0.05, vastu: 0.07, resale: 0.06 },
+        THERMAL:  { label: "Cool Summer",  sun: 0.18, vent: 0.20, noise: 0.12, hygiene: 0.12, thermal: 0.24, vastu: 0.08, resale: 0.06 },
+        QUIET:    { label: "Quietest",     sun: 0.16, vent: 0.14, noise: 0.36, hygiene: 0.16, thermal: 0.06, vastu: 0.06, resale: 0.06 },
+        VASTU:    { label: "Best Vastu",   sun: 0.18, vent: 0.14, noise: 0.10, hygiene: 0.12, thermal: 0.08, vastu: 0.32, resale: 0.06 }
+      };
+
+      /* =====================================================================
+         2. UNIT DEFINITIONS (VERIFIED ROTATION/MIRRORING FROM SMC PLANS)
+         ===================================================================== */
+      const COMBINED_OUTER = [
+        {
+          code: "A-04+03", wing: "A", outer: true, ots: false, x0: 8.53, y0: 10.68, x1: 24.05, y1: 20.20,
+          exposed: "W + S + E",
+          tfLabel: "Matched to SMC Page 2 (Stair W, Lift E, Wash S)",
+          tf: (u, v) => ({ rx: v, ry: u }),
+          cookFace: "West (rotate burner East in interiors)",
+          faces: [
+            { dir: "W", x: 8.53,  y: 15.44, ov: 1.15, room: "Living + Bed-01 (West)" },
+            { dir: "S", x: 16.29, y: 10.68, ov: 0.60, room: "Wash / South Outer Wall" },
+            { dir: "E", x: 24.05, y: 15.44, ov: 1.05, room: "Family / Bed-03 / Bed-04" }
+          ],
+          sec: {
+            W: { dist: 8.53,  oppH: 0,    oppName: "West Plot Edge",    nbKey: "W" },
+            S: { dist: 25.68, oppH: 0,    oppName: "15m South Road",    nbKey: null },
+            E: { dist: 35.81, fgRef: true, oppName: "BLDG F+G (across COP)", nbKey: null }
+          },
+          ventRaw: 93, noiseFl1: 42, noiseHigh: 76, hygieneFl1: 72, hygieneHigh: 95,
+          westHeatPenalty: 16, vastu3: 82, vastu4: 80, resaleRaw: 93,
+          entryVastu: "North wall (NNW — Very good)",
+          masterVastu: "SW corner (Bed-01 — Ideal)",
+          kitchenVastu: "Center-South; cook faces West",
+          toiletVastu: "SW-S & SE (Acceptable)",
+          storeVastu: "NE-Center (Keep light / Puja)",
+          pros: [
+            "Open 25.7m South road guarantees winter sun on every floor",
+            "Best SW coastal cross-breeze straight across Living & bedrooms",
+            "Far from Gate (55m), Ramp (55m) & STP (60m); upwind of Hall H"
+          ],
+          cons: [
+            "Hot Apr–May afternoon West sun — needs Low-E glass & blinds",
+            "SW monsoon rain hits W+S walls — upgrade storm-drain tracks",
+            "Private West plot is 8.5m away — test 'West neighbor' in Settings"
+          ]
+        },
+        {
+          code: "G-03+04", wing: "G", outer: true, ots: false, x0: 59.86, y0: 10.68, x1: 75.38, y1: 20.20,
+          exposed: "W + S + E",
+          tfLabel: "Matched to SMC Page 4 (Lift W, Stair E, Wash S)",
+          tf: (u, v) => ({ rx: 1 - v, ry: u }),
+          cookFace: "East (Sunrise — Ideal Vastu!)",
+          faces: [
+            { dir: "W", x: 59.86, y: 15.44, ov: 1.05, room: "Family / Bed-03 / Bed-04" },
+            { dir: "S", x: 67.62, y: 10.68, ov: 0.60, room: "Wash / South Outer Wall" },
+            { dir: "E", x: 75.38, y: 15.44, ov: 1.15, room: "Living + Bed-01 (East)" }
+          ],
+          sec: {
+            W: { dist: 35.81, oppH: 44.83, oppName: "BLDG A+B (across COP)", nbKey: null },
+            S: { dist: 25.68, oppH: 0,     oppName: "15m South Road",        nbKey: null },
+            E: { dist: 7.80,  oppH: 0,     oppName: "East Plot Edge",        nbKey: "E" }
+          },
+          ventRaw: 87, noiseFl1: 30, noiseHigh: 66, hygieneFl1: 72, hygieneHigh: 94,
+          westHeatPenalty: 8, vastu3: 87, vastu4: 84, resaleRaw: 90,
+          entryVastu: "North wall (NNE — Auspicious!)",
+          masterVastu: "SW corner (Bed-04 — Ideal!)",
+          kitchenVastu: "Center-South; cook faces East",
+          toiletVastu: "SE & SW-Center",
+          storeVastu: "NW-Center (Ideal storage)",
+          pros: [
+            "Best Vastu overall: NNE door, NE Living, East cook, SW Master",
+            "Cooler summer afternoons — COP garden blocks 6 PM glare",
+            "Farthest outer unit from STP (~85m) and basement ramp (~40m)"
+          ],
+          cons: [
+            "Main Entry/Exit Gate & driveway right below SE corner",
+            "Downwind of Banquet Hall H (12m West) during DJ events",
+            "Private East plot (7.8m away) could affect morning sun later"
+          ]
+        },
+        {
+          code: "E-01+02", wing: "E", outer: true, ots: false, x0: 69.57, y0: 70.04, x1: 79.09, y1: 85.56,
+          exposed: "N + E + S",
+          tfLabel: "Exact unrotated Black Ink PDF (Stair N, Lift S, Wash E)",
+          tf: (u, v) => ({ rx: u, ry: v }),
+          cookFace: "North (Good)",
+          faces: [
+            { dir: "N", x: 74.33, y: 85.56, ov: 1.15, room: "Living + Bed-01 (North)" },
+            { dir: "E", x: 79.09, y: 77.80, ov: 0.60, room: "Wash / East Outer Wall" },
+            { dir: "S", x: 74.33, y: 70.04, ov: 1.05, room: "Family / Bed-03 / Bed-04" }
+          ],
+          sec: {
+            N: { dist: 12.78, oppH: 0,    oppName: "North Plot Edge", nbKey: "N" },
+            E: { dist: 10.96, oppH: 0,    oppName: "East Plot Edge",  nbKey: "E" },
+            S: { dist: 12.19, fgRef: true, oppName: "BLDG F+G (Ramp Gap)", nbKey: null }
+          },
+          ventRaw: 68, noiseFl1: 42, noiseHigh: 90, hygieneFl1: 68, hygieneHigh: 96,
+          westHeatPenalty: 2, vastu3: 70, vastu4: 74, resaleRaw: 84,
+          entryVastu: "West wall (WNW — Moderate)",
+          masterVastu: "SE (Bed-04) / avoid NE Bed-01",
+          kitchenVastu: "Center-West; cook faces North",
+          toiletVastu: "NE/East A.Toi (Vastu flaw)",
+          storeVastu: "SW-Center (Good)",
+          pros: [
+            "Quietest suite in the complex on Floors 10–12 (72m from road)",
+            "Coolest flat — zero harsh West heat & 11m East setback",
+            "Matches your attached Black Ink PDF 1:1 with zero flipping"
+          ],
+          cons: [
+            "BLDG-F (12.2m South) blocks winter sun on Floors 1–9!",
+            "Weaker sea breeze (East is leeward: only 3.3% of Surat winds)",
+            "1:7 Basement Ramp sits below South edge (noise on Fl. 1–3)"
+          ]
+        },
+        {
+          code: "F-03+04", wing: "F", outer: true, ots: false, x0: 59.86, y0: 48.30, x1: 75.38, y1: 57.85,
+          exposed: "W + N + E",
+          tfLabel: "Matched to SMC Page 4 (Lift W, Stair E, Wash N)",
+          tf: (u, v) => ({ rx: 1 - v, ry: 1 - u }),
+          cookFace: "East (Good)",
+          faces: [
+            { dir: "W", x: 59.86, y: 53.07, ov: 1.05, room: "Family / Bed-03 / Bed-04" },
+            { dir: "N", x: 67.62, y: 57.85, ov: 0.60, room: "Wash / North Outer Wall" },
+            { dir: "E", x: 75.38, y: 53.07, ov: 1.15, room: "Living + Bed-01 (East)" }
+          ],
+          sec: {
+            W: { dist: 35.81, oppH: 44.83, oppName: "BLDG A+B (COP)", nbKey: null },
+            N: { dist: 12.19, oppH: 41.78, oppName: "BLDG C+D+E",     nbKey: null },
+            E: { dist: 8.0,   oppH: 0,     oppName: "East Plot Edge", nbKey: "E" }
+          },
+          ventRaw: 78, noiseFl1: 30, noiseHigh: 78, hygieneFl1: 60, hygieneHigh: 90,
+          westHeatPenalty: 7, vastu3: 68, vastu4: 64, resaleRaw: 80,
+          entryVastu: "South wall (SSE)", masterVastu: "NW (Bed-04) / NE weak",
+          kitchenVastu: "Center-North; cook faces East", toiletVastu: "NE & NW (NE flaw)",
+          storeVastu: "SW-Center (Good)",
+          pros: ["Quiet on high floors; cool morning East sun", "Permanent West COP garden view"],
+          cons: ["Zero direct South winter sun on any floor", "Basement ramp hugs North wall 0–2m below"]
+        },
+        {
+          code: "B-04+03", wing: "B", outer: true, ots: false, x0: 8.53, y0: 48.30, x1: 24.05, y1: 57.85,
+          exposed: "W + N + E",
+          tfLabel: "Matched to SMC Page 2 (Stair W, Lift E, Wash N)",
+          tf: (u, v) => ({ rx: v, ry: 1 - u }),
+          cookFace: "West",
+          faces: [
+            { dir: "W", x: 8.53,  y: 53.07, ov: 1.15, room: "Living + Bed-01 (West)" },
+            { dir: "N", x: 16.29, y: 57.85, ov: 0.60, room: "Wash / North Outer Wall" },
+            { dir: "E", x: 24.05, y: 53.07, ov: 1.05, room: "Family / Bed-03 / Bed-04" }
+          ],
+          sec: {
+            W: { dist: 8.53,  oppH: 0,     oppName: "West Plot Edge", nbKey: "W" },
+            N: { dist: 12.19, oppH: 41.78, oppName: "BLDG C+D+E",     nbKey: null },
+            E: { dist: 35.81, fgRef: true, oppName: "BLDG F+G (COP)", nbKey: null }
+          },
+          ventRaw: 85, noiseFl1: 68, noiseHigh: 87, hygieneFl1: 56, hygieneHigh: 84,
+          westHeatPenalty: 14, vastu3: 64, vastu4: 62, resaleRaw: 79,
+          entryVastu: "South wall (SSW)", masterVastu: "NW (Bed-01)",
+          kitchenVastu: "Center-North; cook faces West", toiletVastu: "NW & NE (NE flaw)",
+          storeVastu: "SE-Center",
+          pros: ["Quiet away from road, gate & banquet", "Good SW breeze & COP view"],
+          cons: ["Zero direct South winter sun on any floor", "Only ~20m South of STP/Septic Tank"]
+        },
+        {
+          code: "C-04+03", wing: "C", outer: true, ots: false, x0: 8.53, y0: 70.04, x1: 18.00, y1: 85.56,
+          exposed: "N + W + S",
+          tfLabel: "Matched to SMC Page 3 (Stair N, Lift S, Wash W)",
+          tf: (u, v) => ({ rx: 1 - u, ry: v }),
+          cookFace: "North (Good)",
+          faces: [
+            { dir: "N", x: 13.26, y: 85.56, ov: 1.15, room: "Living + Bed-01 (North)" },
+            { dir: "W", x: 8.53,  y: 77.80, ov: 0.60, room: "Wash (RIGHT OVER STP!)" },
+            { dir: "S", x: 13.26, y: 70.04, ov: 1.05, room: "Family / Bed-03 / Bed-04" }
+          ],
+          sec: {
+            N: { dist: 9.0,   oppH: 0,     oppName: "North Plot Edge", nbKey: "N" },
+            W: { dist: 8.53,  oppH: 0,     oppName: "STP / Septic Zone", nbKey: "W" },
+            S: { dist: 12.19, oppH: 44.83, oppName: "BLDG A+B",        nbKey: null }
+          },
+          ventRaw: 84, noiseFl1: 50, noiseHigh: 78, hygieneFl1: 12, hygieneHigh: 52,
+          westHeatPenalty: 14, vastu3: 72, vastu4: 74, resaleRaw: 60,
+          entryVastu: "East wall (ENE — Good)", masterVastu: "SW corner (Bed-04 — Good)",
+          kitchenVastu: "Center-East; cook faces North", toiletVastu: "NW & SW-Center",
+          storeVastu: "SE-Center",
+          pros: ["Good ENE entry & SW airflow"],
+          cons: ["AVOID: STP & Septic Tank sit 3–5m below West Wash", "Odor, drain flies & heavy resale discount", "BLDG-A+B shadows South wall on Floors 1–10"]
+        }
+      ];
+
+      const COMBINED_INNER = [
+        { code:"A-01+02", wing:"A", x0:8.53,  y0:24.70,  x1:24.05, y1:34.265, faces:[{dir:"W",x:8.53,y:29.48,ov:1.0,room:"West"},{dir:"E",x:24.05,y:29.48,ov:1.0,room:"East COP"}], exposed:"W+E (OTS)", ventRaw:78, noiseFl1:52, noiseHigh:74, hygieneFl1:44, hygieneHigh:66, westHeatPenalty:10, vastu3:62, vastu4:60, resaleRaw:52, sec:{W:{dist:8.53,oppH:0,oppName:"West Edge",nbKey:"W"},E:{dist:35.81,fgRef:true,oppName:"BLDG F+G"}} },
+        { code:"B-01+02", wing:"B", x0:8.53,  y0:34.265, x1:24.05, y1:43.80,  faces:[{dir:"W",x:8.53,y:39.03,ov:1.0,room:"West"},{dir:"E",x:24.05,y:39.03,ov:1.0,room:"East COP"}], exposed:"W+E (OTS)", ventRaw:78, noiseFl1:58, noiseHigh:80, hygieneFl1:42, hygieneHigh:65, westHeatPenalty:10, vastu3:66, vastu4:64, resaleRaw:52, sec:{W:{dist:8.53,oppH:0,oppName:"West Edge",nbKey:"W"},E:{dist:35.81,fgRef:true,oppName:"BLDG F+G"}} },
+        { code:"F-02+01", wing:"F", x0:59.86, y0:34.265, x1:75.38, y1:43.80,  faces:[{dir:"W",x:59.86,y:39.03,ov:1.0,room:"West COP"},{dir:"E",x:75.38,y:39.03,ov:1.0,room:"East"}], exposed:"W+E (OTS)", ventRaw:76, noiseFl1:58, noiseHigh:80, hygieneFl1:46, hygieneHigh:68, westHeatPenalty:8, vastu3:66, vastu4:64, resaleRaw:53, sec:{W:{dist:35.81,oppH:44.83,oppName:"BLDG A+B"},E:{dist:8.0,oppH:0,oppName:"East Edge",nbKey:"E"}} },
+        { code:"G-02+01", wing:"G", x0:59.86, y0:24.70,  x1:75.38, y1:34.265, faces:[{dir:"W",x:59.86,y:29.48,ov:1.0,room:"West COP"},{dir:"E",x:75.38,y:29.48,ov:1.0,room:"East"}], exposed:"W+E (OTS)", ventRaw:74, noiseFl1:48, noiseHigh:72, hygieneFl1:46, hygieneHigh:68, westHeatPenalty:8, vastu3:62, vastu4:60, resaleRaw:52, sec:{W:{dist:35.81,oppH:44.83,oppName:"BLDG A+B"},E:{dist:8.0,oppH:0,oppName:"East Edge",nbKey:"E"}} },
+        { code:"D-04+03", wing:"D", x0:32.05, y0:70.04,  x1:41.55, y1:85.56,  faces:[{dir:"S",x:36.80,y:70.04,ov:1.0,room:"South COP"},{dir:"N",x:36.80,y:85.56,ov:1.0,room:"North"}], exposed:"N+S (OTS)", ventRaw:66, noiseFl1:62, noiseHigh:84, hygieneFl1:48, hygieneHigh:70, westHeatPenalty:2, vastu3:68, vastu4:64, resaleRaw:55, sec:{S:{dist:47.8,oppH:5.18,oppName:"COP / Hall H"},N:{dist:9.5,oppH:0,oppName:"North Edge",nbKey:"N"}} },
+        { code:"D-01+02", wing:"D", x0:46.05, y0:70.04,  x1:55.57, y1:85.56,  faces:[{dir:"S",x:50.81,y:70.04,ov:1.0,room:"South COP"},{dir:"N",x:50.81,y:85.56,ov:1.0,room:"North"}], exposed:"N+S (OTS)", ventRaw:66, noiseFl1:62, noiseHigh:84, hygieneFl1:48, hygieneHigh:70, westHeatPenalty:2, vastu3:64, vastu4:60, resaleRaw:55, sec:{S:{dist:47.8,oppH:5.18,oppName:"COP / Hall H"},N:{dist:9.5,oppH:0,oppName:"North Edge",nbKey:"N"}} },
+        { code:"C-01+02", wing:"C", x0:22.50, y0:70.04,  x1:32.05, y1:85.56,  faces:[{dir:"S",x:27.27,y:70.04,ov:1.0,room:"South"},{dir:"N",x:27.27,y:85.56,ov:1.0,room:"North"}], exposed:"N+S (OTS)", ventRaw:64, noiseFl1:64, noiseHigh:84, hygieneFl1:42, hygieneHigh:64, westHeatPenalty:2, vastu3:62, vastu4:60, resaleRaw:51, sec:{S:{dist:12.19,oppH:44.83,oppName:"BLDG A+B edge"},N:{dist:9.0,oppH:0,oppName:"North Edge",nbKey:"N"}} },
+        { code:"E-04+03", wing:"E", x0:55.57, y0:70.04,  x1:65.07, y1:85.56,  faces:[{dir:"S",x:60.32,y:70.04,ov:1.0,room:"South Ramp"},{dir:"N",x:60.32,y:85.56,ov:1.0,room:"North"}], exposed:"N+S (OTS)", ventRaw:62, noiseFl1:54, noiseHigh:82, hygieneFl1:44, hygieneHigh:68, westHeatPenalty:2, vastu3:64, vastu4:62, resaleRaw:51, sec:{S:{dist:12.19,fgRef:true,oppName:"BLDG F+G edge"},N:{dist:10.5,oppH:0,oppName:"North Edge",nbKey:"N"}} }
+      ].map(o => ({
+        ...o, outer: false, ots: true,
+        pros: ["Lower combined price than outer corners", "Two opposite sides for breeze if door stays open"],
+        cons: ["Split by deep 11:1 OTS shaft — cannot use Black Ink 3BHK/4BHK plan", "Higher echo, smell & bug risk; weaker resale"]
+      }));
+
+      const COMBINED_LIST = COMBINED_OUTER.concat(COMBINED_INNER);
+
+      const SINGLE_LIST = [
+        { code:"A-04", wing:"A", x0:8.53,  y0:10.68,  x1:16.29, y1:20.20,  outer:true,  ots:false, faces:[{dir:"W",x:8.53,y:15.44,ov:1.2,room:"West"},{dir:"S",x:12.41,y:10.68,ov:0.6,room:"South"}], exposed:"W+S", ventRaw:94, noiseFl1:52, noiseHigh:76, hygieneFl1:74, hygieneHigh:95, westHeatPenalty:15, vastu3:86, resaleRaw:92 },
+        { code:"A-03", wing:"A", x0:16.29, y0:10.68,  x1:24.05, y1:20.20,  outer:true,  ots:false, faces:[{dir:"E",x:24.05,y:15.44,ov:1.2,room:"East"},{dir:"S",x:20.17,y:10.68,ov:0.6,room:"South"}], exposed:"E+S", ventRaw:82, noiseFl1:34, noiseHigh:68, hygieneFl1:68, hygieneHigh:90, westHeatPenalty:3, vastu3:72, resaleRaw:82 },
+        { code:"A-01", wing:"A", x0:8.53,  y0:24.70,  x1:16.29, y1:34.265, outer:false, ots:true,  faces:[{dir:"W",x:8.53,y:29.48,ov:1.1,room:"West"}], exposed:"W (OTS)", ventRaw:50, noiseFl1:66, noiseHigh:80, hygieneFl1:44, hygieneHigh:64, westHeatPenalty:12, vastu3:72, resaleRaw:60 },
+        { code:"A-02", wing:"A", x0:16.29, y0:24.70,  x1:24.05, y1:34.265, outer:false, ots:true,  faces:[{dir:"E",x:24.05,y:29.48,ov:1.1,room:"East COP"}], exposed:"E (OTS)", ventRaw:42, noiseFl1:50, noiseHigh:74, hygieneFl1:44, hygieneHigh:64, westHeatPenalty:2, vastu3:64, resaleRaw:60 },
+        { code:"B-01", wing:"B", x0:8.53,  y0:34.265, x1:16.29, y1:43.80,  outer:false, ots:true,  faces:[{dir:"W",x:8.53,y:39.03,ov:1.1,room:"West"}], exposed:"W (OTS)", ventRaw:50, noiseFl1:70, noiseHigh:84, hygieneFl1:42, hygieneHigh:64, westHeatPenalty:12, vastu3:76, resaleRaw:60 },
+        { code:"B-02", wing:"B", x0:16.29, y0:34.265, x1:24.05, y1:43.80,  outer:false, ots:true,  faces:[{dir:"E",x:24.05,y:39.03,ov:1.1,room:"East COP"}], exposed:"E (OTS)", ventRaw:42, noiseFl1:58, noiseHigh:78, hygieneFl1:44, hygieneHigh:65, westHeatPenalty:2, vastu3:72, resaleRaw:61 },
+        { code:"B-04", wing:"B", x0:8.53,  y0:48.30,  x1:16.29, y1:57.85,  outer:true,  ots:false, faces:[{dir:"W",x:8.53,y:53.07,ov:1.2,room:"West"},{dir:"N",x:12.41,y:57.85,ov:0.6,room:"North"}], exposed:"W+N", ventRaw:88, noiseFl1:70, noiseHigh:86, hygieneFl1:52, hygieneHigh:84, westHeatPenalty:12, vastu3:54, resaleRaw:74 },
+        { code:"B-03", wing:"B", x0:16.29, y0:48.30,  x1:24.05, y1:57.85,  outer:true,  ots:false, faces:[{dir:"E",x:24.05,y:53.07,ov:1.2,room:"East COP"},{dir:"N",x:20.17,y:57.85,ov:0.6,room:"North"}], exposed:"E+N", ventRaw:72, noiseFl1:62, noiseHigh:82, hygieneFl1:66, hygieneHigh:88, westHeatPenalty:2, vastu3:60, resaleRaw:72 },
+        { code:"C-04", wing:"C", x0:8.53,  y0:77.80,  x1:18.00, y1:85.56,  outer:true,  ots:false, faces:[{dir:"W",x:8.53,y:81.68,ov:0.6,room:"West (STP)"},{dir:"N",x:13.26,y:85.56,ov:1.2,room:"North"}], exposed:"W+N", ventRaw:82, noiseFl1:52, noiseHigh:78, hygieneFl1:14, hygieneHigh:52, westHeatPenalty:10, vastu3:66, resaleRaw:58 },
+        { code:"C-03", wing:"C", x0:8.53,  y0:70.04,  x1:18.00, y1:77.80,  outer:true,  ots:false, faces:[{dir:"W",x:8.53,y:73.92,ov:0.6,room:"West (STP)"},{dir:"S",x:13.26,y:70.04,ov:1.2,room:"South"}], exposed:"W+S", ventRaw:88, noiseFl1:54, noiseHigh:78, hygieneFl1:12, hygieneHigh:50, westHeatPenalty:12, vastu3:76, resaleRaw:60 },
+        { code:"C-01", wing:"C", x0:22.50, y0:77.80,  x1:32.05, y1:85.56,  outer:false, ots:true,  faces:[{dir:"N",x:27.27,y:85.56,ov:1.1,room:"North"}], exposed:"N (OTS)", ventRaw:34, noiseFl1:68, noiseHigh:84, hygieneFl1:40, hygieneHigh:62, westHeatPenalty:0, vastu3:64, resaleRaw:52 },
+        { code:"C-02", wing:"C", x0:22.50, y0:70.04,  x1:32.05, y1:77.80,  outer:false, ots:true,  faces:[{dir:"S",x:27.27,y:70.04,ov:1.1,room:"South"}], exposed:"S (OTS)", ventRaw:52, noiseFl1:64, noiseHigh:82, hygieneFl1:44, hygieneHigh:66, westHeatPenalty:2, vastu3:70, resaleRaw:62 },
+        { code:"D-04", wing:"D", x0:32.05, y0:77.80,  x1:41.55, y1:85.56,  outer:false, ots:true,  faces:[{dir:"N",x:36.80,y:85.56,ov:1.1,room:"North"}], exposed:"N (OTS)", ventRaw:32, noiseFl1:72, noiseHigh:86, hygieneFl1:42, hygieneHigh:64, westHeatPenalty:0, vastu3:64, resaleRaw:52 },
+        { code:"D-03", wing:"D", x0:32.05, y0:70.04,  x1:41.55, y1:77.80,  outer:false, ots:true,  faces:[{dir:"S",x:36.80,y:70.04,ov:1.1,room:"South COP"}], exposed:"S (OTS)", ventRaw:56, noiseFl1:60, noiseHigh:82, hygieneFl1:50, hygieneHigh:70, westHeatPenalty:2, vastu3:76, resaleRaw:68 },
+        { code:"D-01", wing:"D", x0:46.05, y0:77.80,  x1:55.57, y1:85.56,  outer:false, ots:true,  faces:[{dir:"N",x:50.81,y:85.56,ov:1.1,room:"North"}], exposed:"N (OTS)", ventRaw:32, noiseFl1:70, noiseHigh:86, hygieneFl1:42, hygieneHigh:64, westHeatPenalty:0, vastu3:60, resaleRaw:52 },
+        { code:"D-02", wing:"D", x0:46.05, y0:70.04,  x1:55.57, y1:77.80,  outer:false, ots:true,  faces:[{dir:"S",x:50.81,y:70.04,ov:1.1,room:"South COP"}], exposed:"S (OTS)", ventRaw:54, noiseFl1:60, noiseHigh:82, hygieneFl1:50, hygieneHigh:70, westHeatPenalty:2, vastu3:66, resaleRaw:66 },
+        { code:"E-04", wing:"E", x0:55.57, y0:77.80,  x1:65.07, y1:85.56,  outer:false, ots:true,  faces:[{dir:"N",x:60.32,y:85.56,ov:1.1,room:"North"}], exposed:"N (OTS)", ventRaw:34, noiseFl1:68, noiseHigh:84, hygieneFl1:42, hygieneHigh:64, westHeatPenalty:0, vastu3:62, resaleRaw:52 },
+        { code:"E-03", wing:"E", x0:55.57, y0:70.04,  x1:65.07, y1:77.80,  outer:false, ots:true,  faces:[{dir:"S",x:60.32,y:70.04,ov:1.1,room:"South Ramp"}], exposed:"S (OTS)", ventRaw:46, noiseFl1:48, noiseHigh:80, hygieneFl1:46, hygieneHigh:68, westHeatPenalty:2, vastu3:72, resaleRaw:58 },
+        { code:"E-01", wing:"E", x0:69.57, y0:77.80,  x1:79.09, y1:85.56,  outer:true,  ots:false, faces:[{dir:"E",x:79.09,y:81.68,ov:0.6,room:"East"},{dir:"N",x:74.33,y:85.56,ov:1.2,room:"North"}], exposed:"E+N", ventRaw:70, noiseFl1:80, noiseHigh:93, hygieneFl1:82, hygieneHigh:96, westHeatPenalty:0, vastu3:64, resaleRaw:80 },
+        { code:"E-02", wing:"E", x0:69.57, y0:70.04,  x1:79.09, y1:77.80,  outer:true,  ots:false, faces:[{dir:"E",x:79.09,y:73.92,ov:0.6,room:"East"},{dir:"S",x:74.33,y:70.04,ov:1.2,room:"South"}], exposed:"E+S", ventRaw:72, noiseFl1:34, noiseHigh:80, hygieneFl1:58, hygieneHigh:92, westHeatPenalty:1, vastu3:68, resaleRaw:74 },
+        { code:"F-03", wing:"F", x0:59.86, y0:48.30,  x1:67.62, y1:57.85,  outer:true,  ots:false, faces:[{dir:"W",x:59.86,y:53.07,ov:1.2,room:"West COP"},{dir:"N",x:63.74,y:57.85,ov:0.6,room:"North Ramp"}], exposed:"W+N", ventRaw:76, noiseFl1:30, noiseHigh:78, hygieneFl1:56, hygieneHigh:88, westHeatPenalty:6, vastu3:68, resaleRaw:74 },
+        { code:"F-04", wing:"F", x0:67.62, y0:48.30,  x1:75.38, y1:57.85,  outer:true,  ots:false, faces:[{dir:"E",x:75.38,y:53.07,ov:1.2,room:"East"},{dir:"N",x:71.50,y:57.85,ov:0.6,room:"North Ramp"}], exposed:"E+N", ventRaw:68, noiseFl1:26, noiseHigh:78, hygieneFl1:54, hygieneHigh:88, westHeatPenalty:0, vastu3:58, resaleRaw:72 },
+        { code:"F-02", wing:"F", x0:59.86, y0:34.265, x1:67.62, y1:43.80,  outer:false, ots:true,  faces:[{dir:"W",x:59.86,y:39.03,ov:1.1,room:"West COP"}], exposed:"W (OTS)", ventRaw:46, noiseFl1:58, noiseHigh:78, hygieneFl1:46, hygieneHigh:68, westHeatPenalty:8, vastu3:76, resaleRaw:62 },
+        { code:"F-01", wing:"F", x0:67.62, y0:34.265, x1:75.38, y1:43.80,  outer:false, ots:true,  faces:[{dir:"E",x:75.38,y:39.03,ov:1.1,room:"East"}], exposed:"E (OTS)", ventRaw:44, noiseFl1:68, noiseHigh:82, hygieneFl1:48, hygieneHigh:70, westHeatPenalty:0, vastu3:68, resaleRaw:62 },
+        { code:"G-02", wing:"G", x0:59.86, y0:24.70,  x1:67.62, y1:34.265, outer:false, ots:true,  faces:[{dir:"W",x:59.86,y:29.48,ov:1.1,room:"West COP"}], exposed:"W (OTS)", ventRaw:46, noiseFl1:50, noiseHigh:74, hygieneFl1:46, hygieneHigh:68, westHeatPenalty:8, vastu3:70, resaleRaw:60 },
+        { code:"G-01", wing:"G", x0:67.62, y0:24.70,  x1:75.38, y1:34.265, outer:false, ots:true,  faces:[{dir:"E",x:75.38,y:29.48,ov:1.1,room:"East"}], exposed:"E (OTS)", ventRaw:44, noiseFl1:62, noiseHigh:80, hygieneFl1:48, hygieneHigh:70, westHeatPenalty:0, vastu3:64, resaleRaw:60 },
+        { code:"G-03", wing:"G", x0:59.86, y0:10.68,  x1:67.62, y1:20.20,  outer:true,  ots:false, faces:[{dir:"W",x:59.86,y:15.44,ov:1.2,room:"West (H)"},{dir:"S",x:63.74,y:10.68,ov:0.6,room:"South"}], exposed:"W+S", ventRaw:82, noiseFl1:28, noiseHigh:64, hygieneFl1:66, hygieneHigh:90, westHeatPenalty:8, vastu3:86, resaleRaw:82 },
+        { code:"G-04", wing:"G", x0:67.62, y0:10.68,  x1:75.38, y1:20.20,  outer:true,  ots:false, faces:[{dir:"E",x:75.38,y:15.44,ov:1.2,room:"East"},{dir:"S",x:71.50,y:10.68,ov:0.6,room:"South"}], exposed:"E+S", ventRaw:78, noiseFl1:38, noiseHigh:69, hygieneFl1:72, hygieneHigh:94, westHeatPenalty:2, vastu3:76, resaleRaw:87 }
+      ].map(s => ({
+        ...s, vastu4: s.vastu3,
+        sec: {
+          W: { dist: s.x0 > 50 ? 35.81 : 8.53, oppH: s.x0 > 50 ? 44.83 : 0, oppName: s.x0 > 50 ? "BLDG A+B" : "West Edge", nbKey: s.x0 < 20 ? "W" : null },
+          E: { dist: s.x1 < 30 ? 35.81 : 8.0, fgRef: s.x1 < 30, oppH: 0, oppName: s.x1 < 30 ? "BLDG F+G" : "East Edge", nbKey: s.x1 > 70 ? "E" : null },
+          S: { dist: s.y0 < 15 ? 25.68 : (s.y0 > 65 ? (s.x0 > 20 && s.x1 < 60 ? 47.8 : 12.19) : 12), oppH: s.y0 < 15 ? 0 : (s.y0 > 65 && s.x0 > 20 && s.x1 < 60 ? 5.18 : 41.78), oppName: s.y0 < 15 ? "15m South Road" : "Opposite Block", nbKey: null },
+          N: { dist: s.y1 > 80 ? 10.5 : 12.19, oppH: s.y1 > 80 ? 0 : 41.78, oppName: s.y1 > 80 ? "North Edge" : "BLDG C+D+E", nbKey: s.y1 > 80 ? "N" : null }
+        },
+        pros: [s.outer ? "Corner unit: 2 sunlit sides & no OTS shaft" : "Lower price inside tower"],
+        cons: [s.ots ? "Shares deep 11:1 OTS shaft (echo, damp, bugs)" : "Standard 2BHK (60.04 m² carpet)"]
+      }));
+
+      const CHECKLIST = [
+        { t: "Demand real Serenity View brochure & renewed permission", d: "Ignore the Sahajanand Luxuria PDF. Verify renewed SMC Rajachithhi (T.D.O./DP/195 originally expired 09/02/2026)." },
+        { t: "Confirm road angle vs True North on site", d: "Stand along the 15m South road using a phone compass. Enter any tilt in Settings above to re-verify sunrise/sunset." },
+        { t: "Check West & East neighbor plots", d: "Confirm SMC zoning/height limits beside BLDG-A (8.5m West) and BLDG-G (7.8m East) to protect future sun & breeze." },
+        { t: "Approve 2nd windows in Bed-01 & Bed-04", d: "Black Ink combined plans draw solid outer bedroom walls. Get structural sign-off in writing if opening windows." },
+        { t: "Pick 3 BHK layout & fix minor interior flaws", d: "3 BHK keeps a real 6'-2\"×4'-6\" store. Move TV off stove wall, vent C. Toilet past Wash, reclaim 13'-2\" bath end." },
+        { t: "Lock terrace, merger & maintenance terms legally", d: "RERA shows 0.0 m² open terrace. Confirm exclusive rights, BUC-safe wall opening, 1 vs 2 maintenance bills & 3-phase power." },
+        { t: "Plan DGU glass, blinds & SW monsoon rain tracks", d: "On A-04+03, budget tinted Low-E glass + roller blinds for Apr–May heat and heavy storm-drain sliding tracks for SW rain." },
+        { t: "Pay strictly by verified RERA construction milestones", d: "Builder profile shows limited prior building completions (~16% progress vs Dec 2030 deadline). Stick to escrow milestones." }
+      ];
+
+      /* =====================================================================
+         3. SOLAR ENGINE (NOAA / SPENCER FOR SURAT + OPTIONAL ROAD TILT)
+         ===================================================================== */
+      function getSun(dayOfYear, hourIST) {
+        const rad = Math.PI / 180;
+        const lat = LAT * rad;
+        const g = (2 * Math.PI / 365) * (dayOfYear - 1 + (hourIST - TZ - 12) / 24);
+        const eqtime = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g)
+          - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
+        const decl = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g)
+          - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g)
+          - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
+        const tst = hourIST * 60 + eqtime + 4 * LON - 60 * TZ;
+        const ha = ((tst / 4) - 180) * rad;
+        let cosZ = Math.sin(lat) * Math.sin(decl) + Math.cos(lat) * Math.cos(decl) * Math.cos(ha);
+        cosZ = Math.max(-1, Math.min(1, cosZ));
+        const zenith = Math.acos(cosZ);
+        const el = Math.PI / 2 - zenith;
+        let az = Math.PI;
+        const denom = Math.cos(lat) * Math.sin(zenith);
+        if (Math.abs(denom) > 1e-6) {
+          let cosAz = (Math.sin(decl) - Math.sin(lat) * cosZ) / denom;
+          cosAz = Math.max(-1, Math.min(1, cosAz));
+          az = Math.acos(cosAz);
+          if (ha > 0) az = 2 * Math.PI - az;
+        }
+        // Adjust azimuth into building's local axis if road is tilted from E–W
+        const azTrueDeg = az / rad;
+        const azLocal = az - (state.siteTiltDeg * rad);
+        return { el, az: azLocal, elDeg: el / rad, azDeg: ((azTrueDeg % 360) + 360) % 360, declDeg: decl / rad };
+      }
+
+      function activeTowers() {
+        const list = baseTowers();
+        if (document.getElementById("chkNbW").checked) list.push(NEIGHBORS.W);
+        if (document.getElementById("chkNbE").checked) list.push(NEIGHBORS.E);
+        if (document.getElementById("chkNbN").checked) list.push(NEIGHBORS.N);
+        return list;
+      }
+
+      function rayHitsBox(ox, oy, oz, dx, dy, dz, b) {
+        let tmin = 0.08, tmax = 420.0;
+        const slab = (o, d, lo, hi) => {
+          if (Math.abs(d) < 1e-7) return o >= lo && o <= hi;
+          let t1 = (lo - o) / d, t2 = (hi - o) / d;
+          if (t1 > t2) { const tmp = t1; t1 = t2; t2 = tmp; }
+          tmin = Math.max(tmin, t1); tmax = Math.min(tmax, t2);
+          return tmin <= tmax;
+        };
+        return slab(ox, dx, b.x0, b.x1) && slab(oy, dy, b.y0, b.y1) && slab(oz, dz, 0, b.h);
+      }
+
+      function evalFace(fc, z, fl, sun, towers, opts) {
+        if (sun.elDeg < 1) return "night";
+        const v = DIR[fc.dir];
+        const cosE = Math.cos(sun.el);
+        const dx = cosE * Math.sin(sun.az), dy = cosE * Math.cos(sun.az), dz = Math.sin(sun.el);
+        const dotH = v.nx * dx + v.ny * dy;
+        if (dotH <= 0.06) return "shade";
+        if (opts.haze && sun.elDeg < 12) return "haze";
+        const ox = fc.x + v.nx * 0.30, oy = fc.y + v.ny * 0.30;
+        for (let i = 0; i < towers.length; i++) {
+          if (rayHitsBox(ox, oy, z, dx, dy, dz, towers[i])) return "blocked";
+        }
+        if (opts.parapet && fl === 1 && sun.elDeg < 21) return "parapet";
+        if (opts.parapet && fl > 1 && sun.elDeg < 15 && fc.ov >= 1.0) return "parapet";
+        if (opts.overhang) {
+          const hn = dotH / Math.max(0.01, cosE);
+          if (fc.ov * (Math.tan(sun.el) / Math.max(0.22, hn)) > 1.35) return "overhang";
+        }
+        return "lit";
+      }
+
+      function evalUnit(u, fl, sun, towers, opts) {
+        const z = evalZ(fl);
+        const states = u.faces.map(fc => evalFace(fc, z, fl, sun, towers, opts));
+        return { anyLit: states.includes("lit"), anySemi: states.includes("overhang") || states.includes("parapet"), states };
+      }
+
+      /* =====================================================================
+         4. APP STATE & SCORING ENGINE (ALL VARIABLES EXPLICITLY DEFINED!)
+         ===================================================================== */
+      const state = {
+        mode: "COMBINED",
+        layout: "3BHK",
+        profile: "BALANCED",
+        viewMode: "ISO3D",
+        floor: 9,
+        selectedCode: "A-04+03",
+        sectionFaceIdx: 0,
+        day: 355,
+        timeMin: 615,
+        siteTiltDeg: 0,
+        deckOpt: "OPT_A",
+        playing: false,
+        speed: 3,
+        sortKey: "total",
+        sortAsc: false,
+        windPhase: 0,
+        yaw: -0.62,
+        pitch: 0.56,
+        zoom: 1.0,
+        dragging: false,
+        moved: false,
+        lastX: 0,
+        lastY: 0,
+        checked: new Set()
+      };
+
+      let CACHE = [];
+
+      function getOpts() {
+        return {
+          overhang: document.getElementById("chkOverhang").checked,
+          parapet: document.getElementById("chkParapet").checked,
+          haze: document.getElementById("chkHaze").checked,
+          monsoon: document.getElementById("chkMonsoon").checked,
+          cornerWin: document.getElementById("chkCornerWin").checked
+        };
+      }
+
+      function scoreWithProfile(item, key) {
+        const w = PROFILES[key];
+        return Math.round(
+          w.sun * item.sunScore + w.vent * item.vent + w.noise * item.noise +
+          w.hygiene * item.hygiene + w.thermal * item.thermal + w.vastu * item.vastu + w.resale * item.resale
+        );
+      }
+
+      function recompute() {
+        const towers = activeTowers();
+        const opts = getOpts();
+        const wMax = maxFloorsMap();
+        const src = state.mode === "COMBINED" ? COMBINED_LIST : SINGLE_LIST;
+        const nbW = document.getElementById("chkNbW").checked;
+        const nbE = document.getElementById("chkNbE").checked;
+        const nbN = document.getElementById("chkNbN").checked;
+        const step = 15, dtH = step / 60;
+        const days = { jun: 172, eq: 80, dec: 355 };
+
+        CACHE = [];
+        for (const u of src) {
+          const maxFl = wMax[u.wing];
+          for (let fl = 1; fl <= maxFl; fl++) {
+            const isTop = fl === maxFl;
+            const isRefuge = REFUGE.has(fl);
+            const hRatio = Math.min(1, (fl - 1) / 11);
+
+            const hrs = {}, timelines = {};
+            for (const [k, d] of Object.entries(days)) {
+              let hSum = 0;
+              const tl = [];
+              for (let m = 330; m <= 1170; m += step) {
+                const sun = getSun(d, m / 60);
+                const ev = evalUnit(u, fl, sun, towers, opts);
+                if (ev.anyLit) hSum += dtH;
+                tl.push(sun.elDeg < 1 ? "n" : (ev.anyLit ? "l" : (ev.states.includes("blocked") ? "b" : (ev.states.includes("overhang") ? "o" : (ev.states.includes("parapet") ? "p" : (ev.states.includes("haze") ? "h" : "s"))))));
+              }
+              hrs[k] = hSum;
+              timelines[k] = tl;
+            }
+
+            const sunJun = +hrs.jun.toFixed(1);
+            const sunEq = +hrs.eq.toFixed(1);
+            const sunDec = +hrs.dec.toFixed(1);
+            const sunAvg = +((hrs.jun + 2 * hrs.eq + hrs.dec) / 4).toFixed(1);
+
+            const effAvg = opts.monsoon ? (0.50 * hrs.jun + 2.0 * hrs.eq + 1.50 * hrs.dec) / 4 : sunAvg;
+            const sunW = opts.monsoon
+              ? (0.40 * (effAvg / 8.0) + 0.60 * (sunDec / 7.8))
+              : (0.52 * (sunAvg / 8.5) + 0.48 * (sunDec / 7.8));
+            const cwBonus = (u.outer && opts.cornerWin && state.mode === "COMBINED") ? 6 : 0;
+            const sunScore = Math.max(6, Math.min(100, Math.round(sunW * 100 + cwBonus)));
+
+            /* FIXED: Explicitly compute vent, noise, hygiene! */
+            let vent = Math.round(u.ventRaw + hRatio * 5);
+            if (nbW && u.x0 < 20) vent -= 18;
+            if (nbE && u.x1 > 70) vent -= 6;
+            if (nbN && u.y1 > 80) vent -= 6;
+            vent = Math.max(20, Math.min(99, vent));
+
+            const noise = Math.round(u.noiseFl1 + (u.noiseHigh - u.noiseFl1) * Math.pow(hRatio, 0.72));
+            const hygiene = Math.round(u.hygieneFl1 + (u.hygieneHigh - u.hygieneFl1) * Math.pow(hRatio, 0.65));
+
+            let westPen = u.westHeatPenalty;
+            if (u.faces.some(f => f.dir === "W") && nbW && u.x0 < 20) westPen = Math.round(westPen * 0.45);
+            const roofPen = isTop ? 14 : (fl === maxFl - 1 ? 2 : 0);
+            const thermal = Math.max(25, Math.min(100, 96 - westPen - roofPen + (fl === 1 ? 2 : 0)));
+            const vastu = state.layout === "3BHK" ? u.vastu3 : (u.vastu4 || u.vastu3);
+
+            let resale = u.resaleRaw;
+            if (fl === 1) resale -= 4;
+            else if (fl >= 6 && fl <= 10 && !isRefuge) resale += 5;
+            if (isRefuge) resale -= 4;
+            if (isTop) resale -= 5;
+            if (state.mode === "COMBINED" && state.layout === "3BHK" && u.outer) resale += 2;
+            if (state.mode === "COMBINED" && state.layout === "4BHK" && u.outer) resale -= 3;
+            if (nbW && u.x0 < 20) resale -= 3;
+            if (nbE && u.x1 > 70) resale -= 3;
+            resale = Math.max(20, Math.min(100, resale));
+
+            const rec = {
+              ...u, floor: fl, maxFl, isTop, isRefuge, zEval: evalZ(fl),
+              label: state.mode === "COMBINED" ? u.code : `${u.wing}-${fl}${u.code.slice(2)}`,
+              sunJun, sunEq, sunDec, sunAvg, sunScore,
+              vent, noise, hygiene, thermal, vastu, resale, timelines
+            };
+            rec.total = scoreWithProfile(rec, state.profile);
+            CACHE.push(rec);
+          }
+        }
+
+        [...CACHE].sort((a, b) => b.total - a.total).forEach((it, i) => { it.globalRank = i + 1; });
+
+        if (!CACHE.some(x => x.code === state.selectedCode && x.floor === state.floor)) {
+          const same = CACHE.filter(x => x.code === state.selectedCode);
+          if (same.length) {
+            state.floor = same[same.length - 1].floor;
+            document.getElementById("floorSlider").value = state.floor;
+          } else {
+            state.selectedCode = src[0].code;
+          }
+        }
+        updateFloorUI();
+        syncSectionDropdown();
+      }
+
+      const selObj = () => CACHE.find(x => x.code === state.selectedCode && x.floor === state.floor) || CACHE[0];
+      const ord = n => { const s = ["th","st","nd","rd"], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
+      const fmtTime = mins => { const h = Math.floor(mins / 60), m = Math.floor(mins % 60); return `${String(h % 12 || 12).padStart(2, "0")}:${String(m).padStart(2, "0")} ${h >= 12 ? "PM" : "AM"}`; };
+      const fmtDate = doy => new Date(2026, 0, doy).toLocaleDateString("en-IN", { month: "short", day: "numeric" });
+      const dirLbl = deg => ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"][Math.round(((deg % 360) + 360) % 360 / 22.5) % 16];
+      const colScore = v => v >= 76 ? "#10b981" : (v >= 64 ? "#38bdf8" : (v >= 50 ? "#f59e0b" : "#f43f5e"));
+      const clsScore = v => v >= 76 ? "t-good" : (v >= 64 ? "t-sky" : (v >= 50 ? "t-warn" : "t-bad"));
+
+      function updateFloorUI() {
+        const fl = state.floor;
+        document.getElementById("floorReadout").textContent = `${ord(fl)} Fl. (${evalZ(fl).toFixed(1)}m)`;
+        const b = document.getElementById("floorBadge");
+        if (fl === 1) { b.textContent = "LOW SUN / DECK"; b.style.cssText = "background:rgba(249,115,22,0.18);color:#fb923c;border:1px solid #f97316;"; }
+        else if (REFUGE.has(fl)) { b.textContent = "REFUGE FLOOR"; b.style.cssText = "background:rgba(167,139,250,0.2);color:#a78bfa;border:1px solid #a78bfa;"; }
+        else if (fl === 13 || (fl === 12 && !document.getElementById("chkFG13").checked)) { b.textContent = "TOP ROOF"; b.style.cssText = "background:rgba(244,63,94,0.18);color:#f43f5e;border:1px solid #f43f5e;"; }
+        else if (fl >= 8 && fl <= 10) { b.textContent = "SWEET SPOT"; b.style.cssText = "background:rgba(16,185,129,0.18);color:#10b981;border:1px solid #10b981;"; }
+        else { b.textContent = "MID ZONE"; b.style.cssText = "background:rgba(56,189,248,0.15);color:#38bdf8;border:1px solid #38bdf8;"; }
+        document.querySelectorAll(".fl-quick").forEach(btn => btn.classList.toggle("active", parseInt(btn.dataset.fl, 10) === fl));
+      }
+
+      function syncSectionDropdown() {
+        const u = selObj();
+        const dd = document.getElementById("sectionFaceSelect");
+        if (!u) return;
+        if (state.sectionFaceIdx >= u.faces.length) state.sectionFaceIdx = 0;
+        dd.innerHTML = u.faces.map((f, i) => `<option value="${i}" ${i === state.sectionFaceIdx ? "selected" : ""}>${f.dir} Wall — ${f.room}</option>`).join("");
+      }
+
+      /* =====================================================================
+         5. RENDER TOP 3 RECOMMENDATIONS
+         ===================================================================== */
+      function renderPodium() {
+        const pool = CACHE.filter(x => x.outer && !x.isRefuge && !x.isTop)
+          .sort((a, b) => b.total - a.total || b.sunDec - a.sunDec);
+        const top3 = [], seen = new Set();
+        for (const it of pool) {
+          if (!seen.has(it.code)) { seen.add(it.code); top3.push(it); if (top3.length === 3) break; }
+        }
+        const meta = [
+          { cls: "rank-1", tag: "🏆 #1 Best Overall" },
+          { cls: "rank-2", tag: "🥈 #2 Best Alternative" },
+          { cls: "rank-3", tag: "🥉 #3 Specialist Pick" }
+        ];
+        document.getElementById("verdictTag").textContent = `${PROFILES[state.profile].label} • Excl. Refuge & Top Roof`;
+        document.getElementById("podiumGrid").innerHTML = top3.map((u, i) => {
+          const why = u.code.startsWith("A-04")
+            ? "Unobstructed South winter sun over 15m road, strongest SW sea breeze, far from gate/STP, great balance."
+            : (u.code.startsWith("G-03") || u.code.startsWith("G-04")
+              ? "Best Vastu (NNE entry, East cook, SW Master), cool East mornings & COP blocks 6 PM glare."
+              : (u.code.startsWith("E-01")
+                ? "Quietest luxury suite in the project (72m from road, 80m from STP). Zero West afternoon heat."
+                : `Strong ${u.exposed} exposure at ${ord(u.floor)} floor.`));
+          const catchTxt = (u.cons && u.cons[0]) ? u.cons[0] : "Verify adjacent plot zoning.";
+          return `
+            <div class="p-card ${meta[i].cls}">
+              <div class="p-top">
+                <div>
+                  <span class="p-tag">${meta[i].tag}</span>
+                  <div class="p-unit">${u.label}</div>
+                  <div class="p-sub"><b>${ord(u.floor)} Floor</b> • ${state.mode === "COMBINED" ? state.layout : "2 BHK"} • ${u.exposed}</div>
+                </div>
+                <div class="p-score"><strong>${u.total}</strong><small>/100</small></div>
+              </div>
+              <div class="p-stats">
+                <div class="stat-mini"><span>Winter</span><b>${u.sunDec}h</b></div>
+                <div class="stat-mini"><span>Avg Sun</span><b>${u.sunAvg}h</b></div>
+                <div class="stat-mini"><span>Quiet</span><b>${u.noise}</b></div>
+                <div class="stat-mini"><span>Vastu</span><b>${u.vastu}</b></div>
+              </div>
+              <p class="p-why">${why}</p>
+              <p class="p-catch"><b>Main catch:</b> ${catchTxt}</p>
+              <button class="p-btn" onclick="window.__pick('${u.code}', ${u.floor})">Inspect ${u.label} @ ${ord(u.floor)} Fl. →</button>
+            </div>`;
+        }).join("");
+      }
+
+      /* =====================================================================
+         6. MAIN CANVAS: 3D ISOMETRIC ORBIT + 2D FLOOR MAP
+         ===================================================================== */
+      const mainCanvas = document.getElementById("mainCanvas");
+      let t2D = { scale: 4.5, ox: 0, oy: 0 };
+
+      function prepCanvas(cv) {
+        const rect = cv.parentElement.getBoundingClientRect();
+        const W = Math.max(240, Math.floor(rect.width));
+        const H = Math.max(220, Math.floor(rect.height));
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
+          cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+        }
+        const ctx = cv.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, W, H };
+      }
+
+      function hull(pts) {
+        pts.sort((a, b) => a.x === b.x ? a.y - b.y : a.x - b.x);
+        const cross = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+        const lo = [], hi = [];
+        for (const p of pts) { while (lo.length >= 2 && cross(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+        for (let i = pts.length - 1; i >= 0; i--) { const p = pts[i]; while (hi.length >= 2 && cross(hi[hi.length - 2], hi[hi.length - 1], p) <= 0) hi.pop(); hi.push(p); }
+        lo.pop(); hi.pop();
+        return lo.concat(hi);
+      }
+
+      const rgbTint = (rgb, f) => `rgb(${Math.round(Math.min(255, rgb[0] * f))},${Math.round(Math.min(255, rgb[1] * f))},${Math.round(Math.min(255, rgb[2] * f))})`;
+
+      function drawIso3D() {
+        const { ctx, W, H } = prepCanvas(mainCanvas);
+        const towers = activeTowers();
+        const opts = getOpts();
+        const sun = getSun(state.day, state.timeMin / 60);
+        const sel = selObj();
+
+        const bg = ctx.createLinearGradient(0, 0, 0, H);
+        if (sun.elDeg > 18) { bg.addColorStop(0, "#10223f"); bg.addColorStop(1, "#070c16"); }
+        else if (sun.elDeg > 2) { bg.addColorStop(0, "#2f1e31"); bg.addColorStop(1, "#070c16"); }
+        else { bg.addColorStop(0, "#050912"); bg.addColorStop(1, "#03050a"); }
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+        const cxW = PLOT_W / 2, cyW = PLOT_H / 2;
+        const cY = Math.cos(state.yaw), sY = Math.sin(state.yaw);
+        const cP = Math.cos(state.pitch), sP = Math.sin(state.pitch);
+        const sc = Math.min(W / 126, H / 110) * state.zoom;
+        const sx0 = W * 0.50, sy0 = H * 0.62;
+
+        const proj = (x, y, z) => {
+          const dx = x - cxW, dy = y - cyW;
+          const rx = dx * cY - dy * sY, ry = dx * sY + dy * cY;
+          return { x: sx0 + rx * sc, y: sy0 - (ry * sP + z * cP) * sc, d: ry * cP - z * sP };
+        };
+
+        const poly = (pts, fill, stroke, lw = 1) => {
+          ctx.beginPath();
+          pts.forEach((p, i) => { const sp = proj(p.x, p.y, p.z || 0); if (i === 0) ctx.moveTo(sp.x, sp.y); else ctx.lineTo(sp.x, sp.y); });
+          ctx.closePath();
+          if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+          if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+        };
+
+        // Road & Plot
+        poly([{x:-14,y:0},{x:PLOT_W+14,y:0},{x:PLOT_W+14,y:-15},{x:-14,y:-15}], "#172236", "#334155");
+        const rA = proj(-14, -7.5, 0), rB = proj(PLOT_W + 14, -7.5, 0);
+        ctx.strokeStyle = "rgba(148,163,184,0.4)"; ctx.setLineDash([6, 6]);
+        ctx.beginPath(); ctx.moveTo(rA.x, rA.y); ctx.lineTo(rB.x, rB.y); ctx.stroke(); ctx.setLineDash([]);
+
+        poly([{x:0,y:0},{x:PLOT_W,y:0},{x:PLOT_W,y:PLOT_H},{x:0,y:PLOT_H}], sun.elDeg > 8 ? "#192d29" : "#0e1a1c", "#475569", 1.4);
+        poly([{x:UTIL.cop.x0,y:UTIL.cop.y0},{x:UTIL.cop.x1,y:UTIL.cop.y0},{x:UTIL.cop.x1,y:UTIL.cop.y1},{x:UTIL.cop.x0,y:UTIL.cop.y1}], sun.elDeg > 8 ? "rgba(16,185,129,0.22)" : "rgba(16,185,129,0.1)", "rgba(250,204,21,0.5)");
+        poly([{x:UTIL.stp.x0,y:UTIL.stp.y0},{x:UTIL.stp.x1,y:UTIL.stp.y0},{x:UTIL.stp.x1,y:UTIL.stp.y1},{x:UTIL.stp.x0,y:UTIL.stp.y1}], "rgba(244,63,94,0.45)", "#f43f5e");
+        poly([{x:UTIL.septic.x0,y:UTIL.septic.y0},{x:UTIL.septic.x1,y:UTIL.septic.y0},{x:UTIL.septic.x1,y:UTIL.septic.y1},{x:UTIL.septic.x0,y:UTIL.septic.y1}], "rgba(244,63,94,0.45)", "#f43f5e");
+        poly([{x:UTIL.ramp.x0,y:UTIL.ramp.y0},{x:UTIL.ramp.x1,y:UTIL.ramp.y0},{x:UTIL.ramp.x1,y:UTIL.ramp.y1},{x:UTIL.ramp.x0,y:UTIL.ramp.y1}], "rgba(251,146,60,0.35)", "#fb923c");
+        poly([{x:UTIL.gate.x0,y:UTIL.gate.y0},{x:UTIL.gate.x1,y:UTIL.gate.y0},{x:UTIL.gate.x1,y:UTIL.gate.y1},{x:UTIL.gate.x0,y:UTIL.gate.y1}], "rgba(244,63,94,0.35)", "#f43f5e");
+
+        // Ground shadows
+        if (sun.elDeg > 2) {
+          const tanEl = Math.tan(sun.el);
+          for (const t of towers) {
+            const len = Math.min(130, t.h / tanEl);
+            const sx = -len * Math.sin(sun.az), sy = -len * Math.cos(sun.az);
+            poly(hull([{x:t.x0,y:t.y0},{x:t.x1,y:t.y0},{x:t.x1,y:t.y1},{x:t.x0,y:t.y1},{x:t.x0+sx,y:t.y0+sy},{x:t.x1+sx,y:t.y0+sy},{x:t.x1+sx,y:t.y1+sy},{x:t.x0+sx,y:t.y1+sy}]), "rgba(2,6,18,0.55)", null);
+          }
+        }
+
+        // Compass ground hints
+        ctx.font = "800 10.5px sans-serif"; ctx.textAlign = "center";
+        [["N ↑", cxW, PLOT_H + 8, "#fde047"], ["S (15m Road)", cxW, -18, "#94a3b8"], ["E", PLOT_W + 8, cyW, "#94a3b8"], ["W", -8, cyW, "#94a3b8"]].forEach(([lbl, x, y, col]) => {
+          const p = proj(x, y, 0); ctx.fillStyle = col; ctx.fillText(lbl, p.x, p.y);
+        });
+
+        // 3D Tower boxes
+        const sX = Math.cos(sun.el) * Math.sin(sun.az), sY_ = Math.cos(sun.el) * Math.cos(sun.az), sZ = Math.sin(sun.el);
+        const quads = [];
+        const addBox = (b, z0, z1, rgb, o = {}) => {
+          [
+            { n: [0,0,1],  pts: [[b.x0,b.y0,z1],[b.x1,b.y0,z1],[b.x1,b.y1,z1],[b.x0,b.y1,z1]], k: "TOP" },
+            { n: [0,-1,0], pts: [[b.x0,b.y0,z0],[b.x1,b.y0,z0],[b.x1,b.y0,z1],[b.x0,b.y0,z1]], k: "S" },
+            { n: [0,1,0],  pts: [[b.x1,b.y1,z0],[b.x0,b.y1,z0],[b.x0,b.y1,z1],[b.x1,b.y1,z1]], k: "N" },
+            { n: [1,0,0],  pts: [[b.x1,b.y0,z0],[b.x1,b.y1,z0],[b.x1,b.y1,z1],[b.x1,b.y0,z1]], k: "E" },
+            { n: [-1,0,0], pts: [[b.x0,b.y1,z0],[b.x0,b.y0,z0],[b.x0,b.y0,z1],[b.x0,b.y1,z1]], k: "W" }
+          ].forEach(fd => {
+            const rny = fd.n[0] * sY + fd.n[1] * cY;
+            if (-rny * cP + fd.n[2] * sP <= 0.001) return;
+            const p2 = fd.pts.map(pt => proj(pt[0], pt[1], pt[2]));
+            const avgD = (p2[0].d + p2[1].d + p2[2].d + p2[3].d) / 4;
+            const dot = sun.elDeg > 1 ? Math.max(0, fd.n[0] * sX + fd.n[1] * sY_ + fd.n[2] * sZ) : 0;
+            let fill = rgbTint(rgb, (fd.k === "TOP" ? 0.56 : 0.36) + dot * 0.66);
+            if (o.litMap && o.litMap[fd.k]) {
+              const st = o.litMap[fd.k];
+              fill = st === "lit" ? "#fde047" : (st === "overhang" || st === "parapet" ? "#fb923c" : (st === "blocked" ? "#1e293b" : "#0ea5e9"));
+            }
+            quads.push({ p2, avgD: avgD - (o.bias || 0), fill, stroke: o.stroke || "rgba(15,23,42,0.5)", lw: o.lw || 0.8, alpha: o.alpha || 1, lines: o.lines && fd.k !== "TOP" ? { b, z1, k: fd.k } : null, lbl: fd.k === "TOP" ? o.lbl : null, b, z1 });
+          });
+        };
+
+        towers.forEach(t => {
+          const rgb = t.isNb ? [220, 70, 90] : (t.isBanquet ? [230, 145, 75] : [132, 158, 194]);
+          addBox(t, 0, t.h, rgb, { alpha: t.isNb ? 0.40 : (sel && t.wing === sel.wing ? 0.88 : 0.94), stroke: t.isNb ? "#f43f5e" : "rgba(15,23,42,0.55)", lines: !t.isBanquet && !t.isNb, lbl: t.isNb ? "40m" : (t.isBanquet ? "H" : t.id) });
+        });
+
+        if (sel) {
+          const z0 = slabZ(sel.floor), ev = evalUnit(sel, sel.floor, sun, towers, opts);
+          const litMap = {}; sel.faces.forEach((f, idx) => { litMap[f.dir] = ev.states[idx]; });
+          addBox({ x0: sel.x0 - 0.3, y0: sel.y0 - 0.3, x1: sel.x1 + 0.3, y1: sel.y1 + 0.3 }, z0, z0 + 3.05, [16, 185, 129], { litMap, bias: 1.8, stroke: "#fff", lw: 1.5, alpha: 0.98, lbl: sel.label });
+        }
+
+        quads.sort((a, b) => b.avgD - a.avgD);
+        quads.forEach(q => {
+          ctx.save(); ctx.globalAlpha = q.alpha;
+          ctx.beginPath(); q.p2.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath();
+          ctx.fillStyle = q.fill; ctx.fill(); ctx.strokeStyle = q.stroke; ctx.lineWidth = q.lw; ctx.stroke();
+          if (q.lines) {
+            ctx.strokeStyle = "rgba(15,23,42,0.28)"; ctx.lineWidth = 0.65;
+            for (let fl = 1; fl <= 13; fl++) {
+              const fz = slabZ(fl); if (fz >= q.lines.z1 - 0.5) break;
+              const { b, k } = q.lines;
+              const a = k === "S" ? proj(b.x0,b.y0,fz) : (k === "N" ? proj(b.x0,b.y1,fz) : (k === "E" ? proj(b.x1,b.y0,fz) : proj(b.x0,b.y0,fz)));
+              const c = k === "S" ? proj(b.x1,b.y0,fz) : (k === "N" ? proj(b.x1,b.y1,fz) : (k === "E" ? proj(b.x1,b.y1,fz) : proj(b.x0,b.y1,fz)));
+              ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(c.x, c.y); ctx.stroke();
+            }
+          }
+          if (q.lbl) {
+            const m = proj((q.b.x0 + q.b.x1) / 2, (q.b.y0 + q.b.y1) / 2, q.z1 + 0.5);
+            ctx.fillStyle = "#0f172a"; ctx.font = "800 9.8px sans-serif"; ctx.textAlign = "center"; ctx.fillText(q.lbl, m.x, m.y + 3);
+          }
+          ctx.restore();
+        });
+
+        // Sun dome arc
+        const dR = 54;
+        ctx.strokeStyle = "rgba(253,224,71,0.42)"; ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]);
+        ctx.beginPath(); let st = false;
+        for (let m = 330; m <= 1170; m += 15) {
+          const s = getSun(state.day, m / 60); if (s.elDeg < 0) continue;
+          const p = proj(cxW + dR * Math.cos(s.el) * Math.sin(s.az), cyW + dR * Math.cos(s.el) * Math.cos(s.az), dR * Math.sin(s.el) + 12);
+          if (!st) { ctx.moveTo(p.x, p.y); st = true; } else ctx.lineTo(p.x, p.y);
+        }
+        ctx.stroke(); ctx.setLineDash([]);
+
+        if (sun.elDeg >= 0) {
+          const sp = proj(cxW + dR * sX, cyW + dR * sY_, dR * sZ + 12);
+          if (sel) {
+            const tp = proj((sel.x0 + sel.x1) / 2, (sel.y0 + sel.y1) / 2, evalZ(sel.floor));
+            ctx.strokeStyle = "rgba(253,224,71,0.58)"; ctx.lineWidth = 1.3; ctx.setLineDash([5, 5]);
+            ctx.beginPath(); ctx.moveTo(sp.x, sp.y); ctx.lineTo(tp.x, tp.y); ctx.stroke(); ctx.setLineDash([]);
+          }
+          ctx.save(); ctx.fillStyle = "#fde047"; ctx.shadowColor = "#f59e0b"; ctx.shadowBlur = 18;
+          ctx.beginPath(); ctx.arc(sp.x, sp.y, 9, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        }
+
+        const tiltTxt = state.siteTiltDeg ? ` • Tilt ${state.siteTiltDeg > 0 ? "+" : ""}${state.siteTiltDeg}°` : "";
+        document.getElementById("sunHud").innerHTML =
+          `<div><b>${fmtDate(state.day)}</b> • ${fmtTime(state.timeMin)} IST${tiltTxt}</div>` +
+          `<div>Sun Height: <b>${sun.elDeg.toFixed(1)}°</b> • Compass: <b>${sun.azDeg.toFixed(0)}° ${dirLbl(sun.azDeg)}</b></div>` +
+          `<div>Viewing: <b>${sel ? sel.label : ""} @ ${ord(state.floor)} Fl.</b></div>`;
+      }
+
+      function drawPlan2D() {
+        const { ctx, W, H } = prepCanvas(mainCanvas);
+        const nbW = document.getElementById("chkNbW").checked;
+        const nbE = document.getElementById("chkNbE").checked;
+        const nbN = document.getElementById("chkNbN").checked;
+        const towers = activeTowers();
+        const opts = getOpts();
+        const sun = getSun(state.day, state.timeMin / 60);
+        const z = evalZ(state.floor);
+        const wMax = maxFloorsMap();
+
+        const minX = nbW ? -26 : -6, maxX = nbE ? 110 : 92, minY = -17, maxY = nbN ? 120 : 100;
+        const sc = Math.min((W - 24) / (maxX - minX), (H - 24) / (maxY - minY));
+        t2D = { scale: sc, ox: (W - (maxX - minX) * sc) / 2 - minX * sc, oy: (H + (maxY - minY) * sc) / 2 + minY * sc };
+        const p2 = (x, y) => ({ x: t2D.ox + x * sc, y: t2D.oy - y * sc });
+
+        ctx.fillStyle = sun.elDeg > 10 ? "#111f32" : "#070b14"; ctx.fillRect(0, 0, W, H);
+        const rTL = p2(-12, 0), rBR = p2(PLOT_W + 12, -14.5);
+        ctx.fillStyle = "#1e293b"; ctx.fillRect(rTL.x, rTL.y, rBR.x - rTL.x, rBR.y - rTL.y);
+        ctx.fillStyle = "#94a3b8"; ctx.font = "700 9.5px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText("15.0m SOUTH ROAD (PERMANENTLY OPEN)", p2(PLOT_W / 2, -9.2).x, p2(PLOT_W / 2, -9.2).y);
+
+        const gTL = p2(0, PLOT_H), gBR = p2(PLOT_W, 0);
+        ctx.fillStyle = sun.elDeg > 8 ? "#1b2e29" : "#101b1e"; ctx.fillRect(gTL.x, gTL.y, gBR.x - gTL.x, gBR.y - gTL.y);
+        ctx.strokeStyle = "#475569"; ctx.strokeRect(gTL.x, gTL.y, gBR.x - gTL.x, gBR.y - gTL.y);
+
+        const cTL = p2(UTIL.cop.x0, UTIL.cop.y1), cBR = p2(UTIL.cop.x1, UTIL.cop.y0);
+        ctx.fillStyle = "rgba(234,179,8,0.16)"; ctx.fillRect(cTL.x, cTL.y, cBR.x - cTL.x, cBR.y - cTL.y);
+        ctx.fillStyle = "#fde047"; ctx.font = "700 9px sans-serif"; ctx.fillText("C.O.P. Garden", (cTL.x + cBR.x) / 2, (cTL.y + cBR.y) / 2 + 3);
+
+        if (sun.elDeg > 1.5) {
+          const tanEl = Math.tan(sun.el);
+          ctx.fillStyle = "rgba(2,6,20,0.56)";
+          for (const t of towers) {
+            const hEff = t.h - z; if (hEff <= 0.1) continue;
+            const len = Math.min(150, hEff / tanEl);
+            const sx = -len * Math.sin(sun.az), sy = -len * Math.cos(sun.az);
+            const pts = hull([{x:t.x0,y:t.y0},{x:t.x1,y:t.y0},{x:t.x1,y:t.y1},{x:t.x0,y:t.y1},{x:t.x0+sx,y:t.y0+sy},{x:t.x1+sx,y:t.y0+sy},{x:t.x1+sx,y:t.y1+sy},{x:t.x0+sx,y:t.y1+sy}]);
+            ctx.beginPath(); pts.forEach((pt, i) => { const sp = p2(pt.x, pt.y); i ? ctx.lineTo(sp.x, sp.y) : ctx.moveTo(sp.x, sp.y); });
+            ctx.closePath(); ctx.fill();
+          }
+        }
+
+        const box = (b, f, s, tc) => {
+          const tl = p2(b.x0, b.y1), br = p2(b.x1, b.y0);
+          ctx.fillStyle = f; ctx.fillRect(tl.x, tl.y, br.x - tl.x, br.y - tl.y);
+          ctx.strokeStyle = s; ctx.strokeRect(tl.x, tl.y, br.x - tl.x, br.y - tl.y);
+          ctx.fillStyle = tc; ctx.font = "700 8px sans-serif"; ctx.textAlign = "center";
+          ctx.fillText(b.label, (tl.x + br.x) / 2, (tl.y + br.y) / 2 + 3);
+        };
+        if (nbW) box(NEIGHBORS.W, "rgba(244,63,94,0.22)", "#f43f5e", "#fecdd3");
+        if (nbE) box(NEIGHBORS.E, "rgba(244,63,94,0.22)", "#f43f5e", "#fecdd3");
+        if (nbN) box(NEIGHBORS.N, "rgba(244,63,94,0.22)", "#f43f5e", "#fecdd3");
+        const bugs = document.getElementById("chkBugs").checked;
+        box(UTIL.stp, bugs ? "rgba(244,63,94,0.75)" : "rgba(244,63,94,0.25)", "#f43f5e", "#fee2e2");
+        box(UTIL.septic, bugs ? "rgba(244,63,94,0.75)" : "rgba(244,63,94,0.25)", "#f43f5e", "#fee2e2");
+        box(UTIL.ramp, "rgba(251,146,60,0.3)", "#fb923c", "#fed7aa");
+        box(UTIL.gate, "rgba(244,63,94,0.3)", "#f43f5e", "#fecdd3");
+        box(UTIL.ugwt, "rgba(56,189,248,0.16)", "#38bdf8", "#bae6fd");
+        box({ x0:33.05, y0:12.27, x1:47.68, y1:22.23, label:"Hall H (5.2m)" }, "rgba(251,146,60,0.22)", "#fb923c", "#fed7aa");
+
+        if (document.getElementById("chkNoise").checked) {
+          const dec = Math.max(0.35, 1 - (state.floor - 1) * 0.06);
+          [[78, 5, 22 * dec, "rgba(244,63,94,"], [40.3, 17.2, 22 * Math.max(0.55, dec), "rgba(251,146,60,"], [65.5, 60.7, 16 * dec, "rgba(244,63,94,"]].forEach(([x, y, r, c]) => {
+            const sp = p2(x, y), g = ctx.createRadialGradient(sp.x, sp.y, 2, sp.x, sp.y, r * sc);
+            g.addColorStop(0, c + "0.45)"); g.addColorStop(1, c + "0)");
+            ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sp.x, sp.y, r * sc, 0, Math.PI * 2); ctx.fill();
+          });
+        }
+
+        towers.filter(t => t.wing).forEach(t => {
+          const tl = p2(t.x0, t.y1), br = p2(t.x1, t.y0);
+          ctx.fillStyle = "#18233a"; ctx.fillRect(tl.x, tl.y, br.x - tl.x, br.y - tl.y);
+          ctx.strokeStyle = "#475569"; ctx.strokeRect(tl.x, tl.y, br.x - tl.x, br.y - tl.y);
+        });
+
+        const src = state.mode === "COMBINED" ? COMBINED_LIST : SINGLE_LIST;
+        src.forEach(u => {
+          const tl = p2(u.x0, u.y1), br = p2(u.x1, u.y0), fw = br.x - tl.x, fh = br.y - tl.y;
+          if (state.floor > wMax[u.wing]) {
+            ctx.fillStyle = "rgba(10,15,28,0.82)"; ctx.fillRect(tl.x, tl.y, fw, fh);
+            ctx.fillStyle = "#64748b"; ctx.font = "700 8px sans-serif"; ctx.fillText("ROOF", (tl.x + br.x) / 2, (tl.y + br.y) / 2 + 3);
+            return;
+          }
+          const rec = CACHE.find(x => x.code === u.code && x.floor === state.floor);
+          const ev = evalUnit(u, state.floor, sun, towers, opts);
+          ctx.fillStyle = sun.elDeg < 1 ? "#0b1120" : (ev.anyLit ? "rgba(245,158,11,0.36)" : (ev.anySemi ? "rgba(251,146,60,0.22)" : (ev.states.includes("blocked") ? "rgba(10,15,28,0.92)" : "rgba(30,58,95,0.52)")));
+          ctx.fillRect(tl.x + 0.5, tl.y + 0.5, fw - 1, fh - 1);
+
+          u.faces.forEach((fc, idx) => {
+            const st = ev.states[idx];
+            ctx.strokeStyle = st === "lit" ? "#fde047" : (st === "overhang" || st === "parapet" ? "#fb923c" : (st === "blocked" ? "#475569" : "#38bdf8"));
+            ctx.lineWidth = st === "lit" ? 4 : 1.6;
+            ctx.beginPath();
+            if (fc.dir === "W") { ctx.moveTo(tl.x + 1.5, tl.y); ctx.lineTo(tl.x + 1.5, br.y); }
+            if (fc.dir === "E") { ctx.moveTo(br.x - 1.5, tl.y); ctx.lineTo(br.x - 1.5, br.y); }
+            if (fc.dir === "N") { ctx.moveTo(tl.x, tl.y + 1.5); ctx.lineTo(br.x, tl.y + 1.5); }
+            if (fc.dir === "S") { ctx.moveTo(tl.x, br.y - 1.5); ctx.lineTo(br.x, br.y - 1.5); }
+            ctx.stroke();
+          });
+
+          const isSel = u.code === state.selectedCode;
+          ctx.strokeStyle = isSel ? "#38bdf8" : (u.outer ? "rgba(16,185,129,0.55)" : "rgba(100,116,139,0.35)");
+          ctx.lineWidth = isSel ? 2.5 : 0.9; ctx.strokeRect(tl.x, tl.y, fw, fh);
+
+          ctx.textAlign = "center";
+          ctx.fillStyle = isSel ? "#fff" : "#e2e8f0";
+          ctx.font = `700 ${state.mode === "COMBINED" ? 9 : 7.3}px sans-serif`;
+          ctx.fillText(u.code, (tl.x + br.x) / 2, (tl.y + br.y) / 2);
+          if (rec) { ctx.font = "800 8px sans-serif"; ctx.fillStyle = colScore(rec.total); ctx.fillText(String(rec.total), (tl.x + br.x) / 2, (tl.y + br.y) / 2 + 10); }
+        });
+
+        UTIL.ots.forEach(o => {
+          const tl = p2(o.x0, o.y1), br = p2(o.x1, o.y0);
+          ctx.fillStyle = bugs ? "rgba(244,63,94,0.82)" : "#060911"; ctx.fillRect(tl.x, tl.y, br.x - tl.x, br.y - tl.y);
+          ctx.strokeStyle = "#475569"; ctx.strokeRect(tl.x, tl.y, br.x - tl.x, br.y - tl.y);
+        });
+
+        if (document.getElementById("chkWind").checked) {
+          const mon = state.day >= 90 && state.day <= 275;
+          const rad = (mon ? 235 : 30) * Math.PI / 180;
+          const vx = -Math.sin(rad), vy = -Math.cos(rad);
+          ctx.strokeStyle = mon ? "rgba(56,189,248,0.52)" : "rgba(167,243,208,0.46)"; ctx.lineWidth = 1.6;
+          for (let i = 0; i < 9; i++) {
+            const x0 = -2 + (i % 3) * 30 + (mon ? 0 : 22);
+            const y0 = (mon ? 8 : 88) + Math.floor(i / 3) * 26 * (mon ? 1 : -1);
+            const off = ((state.windPhase * 15 + i * 19) % 68) - 18;
+            const a = p2(x0 + vx * off, y0 + vy * off), b = p2(x0 + vx * (off + 9), y0 + vy * (off + 9));
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          }
+          ctx.fillStyle = mon ? "#7dd3fc" : "#a7f3d0"; ctx.font = "700 8.6px sans-serif"; ctx.textAlign = "right";
+          ctx.fillText(mon ? "Wind: SW/WSW Sea Breeze (43.9% yr)" : "Wind: NNE/NE Dry Breeze (30.4% yr)", W - 10, H - 10);
+        }
+
+        if (sun.elDeg >= 0) {
+          const c = p2(42, 46), R = 44 * sc;
+          const sx = c.x + Math.sin(sun.az) * R, sy = c.y - Math.cos(sun.az) * R;
+          ctx.save(); ctx.fillStyle = "#fde047"; ctx.shadowColor = "#f59e0b"; ctx.shadowBlur = 14;
+          ctx.beginPath(); ctx.arc(sx, sy, 7, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        }
+
+        document.getElementById("sunHud").innerHTML =
+          `<div><b>${fmtDate(state.day)}</b> • ${fmtTime(state.timeMin)} IST</div>` +
+          `<div>Sun Height: <b>${sun.elDeg.toFixed(1)}°</b> • Compass: <b>${sun.azDeg.toFixed(0)}° ${dirLbl(sun.azDeg)}</b></div>` +
+          `<div>Floor Slice: <b>${ord(state.floor)} Fl.</b> (z = ${z.toFixed(1)}m)</div>`;
+      }
+
+      const drawMain = () => (state.viewMode === "ISO3D" ? drawIso3D() : drawPlan2D());
+
+      /* =====================================================================
+         7. SIDE-VIEW SUN PROOF & FLOOR BAR CHART
+         ===================================================================== */
+      const secCanvas = document.getElementById("sectionCanvas");
+
+      function drawSection() {
+        const { ctx, W, H } = prepCanvas(secCanvas);
+        const u = selObj(); if (!u) return;
+        const fc = u.faces[state.sectionFaceIdx] || u.faces[0];
+        const m = (u.sec && u.sec[fc.dir]) || { dist: 20, oppH: 0, oppName: "Open Horizon" };
+        const sun = getSun(state.day, state.timeMin / 60);
+        const opts = getOpts();
+        const wMax = maxFloorsMap();
+
+        let oppH = m.fgRef ? (document.getElementById("chkFG13").checked ? 44.83 : 41.78) : (m.oppH || 0);
+        let oppLbl = m.oppName || "Open Sky";
+        if (m.nbKey && document.getElementById("chkNb" + m.nbKey).checked) { oppH = 40; oppLbl = `Future 40m ${m.nbKey} Bldg`; }
+
+        const dist = Math.max(7, Math.min(48, m.dist || 20));
+        const myH = wMax[u.wing] === 13 ? 44.83 : 41.78;
+        const maxH = Math.max(50, myH + 6);
+
+        ctx.fillStyle = sun.elDeg > 5 ? "#10203a" : "#070c16"; ctx.fillRect(0, 0, W, H);
+        const pL = 20, pR = 16, pB = 30, pT = 18;
+        const pW = W - pL - pR, pH = H - pT - pB, maxX = 11 + dist + 13;
+        const sx = x => pL + (x / maxX) * pW, sy = z => H - pB - (z / maxH) * pH;
+
+        ctx.fillStyle = "#1c2638"; ctx.fillRect(0, sy(0), W, H - sy(0));
+        ctx.fillStyle = "#1e293b"; ctx.fillRect(sx(0), sy(myH), sx(11) - sx(0), sy(0) - sy(myH));
+        ctx.strokeStyle = "#64748b"; ctx.strokeRect(sx(0), sy(myH), sx(11) - sx(0), sy(0) - sy(myH));
+
+        for (let f = 1; f <= wMax[u.wing]; f++) {
+          const fz = slabZ(f);
+          ctx.strokeStyle = f === state.floor ? "#fde047" : (REFUGE.has(f) ? "#a78bfa" : "rgba(148,163,184,0.25)");
+          ctx.lineWidth = f === state.floor ? 2 : 0.7;
+          ctx.beginPath(); ctx.moveTo(sx(0), sy(fz)); ctx.lineTo(sx(11), sy(fz)); ctx.stroke();
+          if (opts.overhang) { ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(sx(11), sy(fz + 2.85)); ctx.lineTo(sx(11 + fc.ov), sy(fz + 2.85)); ctx.stroke(); }
+        }
+
+        const z1 = evalZ(1), zS = evalZ(state.floor);
+        ctx.fillStyle = "rgba(250,204,21,0.24)"; ctx.fillRect(sx(0), sy(slabZ(state.floor) + 3.05), sx(11) - sx(0), sy(slabZ(state.floor)) - sy(slabZ(state.floor) + 3.05));
+        ctx.fillStyle = "#fb923c"; ctx.beginPath(); ctx.arc(sx(11), sy(z1), 3.6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#fde047"; ctx.beginPath(); ctx.arc(sx(11), sy(zS), 4.8, 0, Math.PI * 2); ctx.fill();
+
+        if (oppH > 0) {
+          const nb = oppLbl.includes("Future");
+          ctx.fillStyle = nb ? "rgba(244,63,94,0.34)" : "#334155";
+          ctx.fillRect(sx(11 + dist), sy(oppH), sx(13) - sx(0), sy(0) - sy(oppH));
+          ctx.strokeStyle = nb ? "#f43f5e" : "#94a3b8";
+          ctx.strokeRect(sx(11 + dist), sy(oppH), sx(13) - sx(0), sy(0) - sy(oppH));
+          ctx.fillStyle = "#f1f5f9"; ctx.font = "700 8.5px sans-serif"; ctx.textAlign = "center";
+          ctx.fillText(`${oppH.toFixed(0)}m`, sx(11 + dist + 6.5), sy(oppH) - 4);
+        }
+
+        ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(sx(11), sy(0) + 10); ctx.lineTo(sx(11 + dist), sy(0) + 10); ctx.stroke();
+        ctx.fillStyle = "#7dd3fc"; ctx.font = "700 8.8px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(`${dist.toFixed(1)}m open gap`, sx(11 + dist / 2), sy(0) + 22);
+
+        const a1 = oppH > z1 ? Math.atan((oppH - z1) / dist) * 180 / Math.PI : 0;
+        const aS = oppH > zS ? Math.atan((oppH - zS) / dist) * 180 / Math.PI : 0;
+        const v = DIR[fc.dir], dot = v.nx * Math.sin(sun.az) + v.ny * Math.cos(sun.az);
+        const slope = dot > 0.06 ? Math.tan(sun.el) / dot : -1;
+        const st = evalFace(fc, zS, state.floor, sun, activeTowers(), opts);
+
+        if (sun.elDeg >= 1 && slope > 0) {
+          const rx = dist + 14;
+          ctx.strokeStyle = st === "lit" ? "#fde047" : (st === "overhang" || st === "parapet" ? "#fb923c" : "#f43f5e");
+          ctx.lineWidth = 2.3; ctx.beginPath(); ctx.moveTo(sx(11), sy(zS)); ctx.lineTo(sx(11 + rx), sy(Math.min(maxH + 5, zS + rx * Math.min(slope, 3.5)))); ctx.stroke();
+          ctx.strokeStyle = "rgba(251,146,60,0.45)"; ctx.lineWidth = 1.1; ctx.setLineDash([3, 3]);
+          ctx.beginPath(); ctx.moveTo(sx(11), sy(z1)); ctx.lineTo(sx(11 + rx), sy(Math.min(maxH + 5, z1 + rx * Math.min(slope, 3.5)))); ctx.stroke(); ctx.setLineDash([]);
+          const lbl = { lit: "YES — Sun reaches your window! ✓", overhang: `Shade from ${fc.ov}m overhang`, parapet: "Clipped by 1.2m parapet wall", blocked: `BLOCKED by ${oppLbl}`, haze: "Low angle horizon haze (<12°)" };
+          document.getElementById("sectionVerdict").innerHTML = `<b>${fc.dir} Wall @ ${ord(state.floor)} Fl.:</b> ${lbl[st] || st}<br>Need sun higher than <b>${aS.toFixed(0)}°</b> (1st Fl. needs <b>${a1.toFixed(0)}°</b>).`;
+        } else {
+          document.getElementById("sectionVerdict").innerHTML = `<b>${fc.dir} Wall:</b> ${sun.elDeg < 1 ? "Nighttime right now." : "Sun is on the opposite side of the building."}<br>To clear <b>${oppLbl}</b>: ${ord(state.floor)} Fl. needs ≥ <b>${aS.toFixed(0)}°</b> (1st Fl. needs ≥ <b>${a1.toFixed(0)}°</b>).`;
+        }
+      }
+
+      function renderFloorCurve() {
+        const u = selObj(); if (!u) return;
+        const rows = [];
+        for (let fl = 1; fl <= u.maxFl; fl++) { const r = CACHE.find(x => x.code === u.code && x.floor === fl); if (r) rows.push(r); }
+        const maxS = 9.5, bW = 24, gap = 6, svgW = Math.max(360, rows.length * (bW + gap) + 46), svgH = 152, topP = 16, botP = 24, cH = svgH - topP - botP;
+        const bars = rows.map((r, i) => {
+          const x = 32 + i * (bW + gap), h = Math.max(2, (r.sunDec / maxS) * cH), y = topP + cH - h;
+          const sel = r.floor === state.floor;
+          const col = sel ? "#fde047" : (r.isRefuge ? "#a78bfa" : (r.isTop ? "#f43f5e" : (r.floor >= 8 && r.floor <= 10 ? "#10b981" : "#38bdf8")));
+          return `<g style="cursor:pointer;" onclick="window.__pick('${r.code}', ${r.floor})">
+            <rect x="${x}" y="${topP}" width="${bW}" height="${cH}" rx="4" fill="rgba(255,255,255,0.04)"/>
+            <rect x="${x}" y="${y}" width="${bW}" height="${h}" rx="4" fill="${col}"/>
+            <text x="${x + bW / 2}" y="${Math.max(10, y - 3)}" fill="#e2e8f0" font-size="8" font-weight="700" text-anchor="middle">${r.sunDec}</text>
+            <text x="${x + bW / 2}" y="${svgH - 9}" fill="${sel ? '#fde047' : '#94a3b8'}" font-size="8.8" font-weight="${sel ? '800' : '600'}" text-anchor="middle">${r.floor}${r.isRefuge ? 'R' : ''}</text>
+          </g>`;
+        }).join("");
+        document.getElementById("floorCurveWrap").innerHTML = `<svg viewBox="0 0 ${svgW} ${svgH}" style="width:100%; height:100%;">
+          <line x1="28" y1="${topP + cH / 2}" x2="${svgW - 8}" y2="${topP + cH / 2}" stroke="#1f2d47" stroke-dasharray="3,3"/>
+          <text x="15" y="${topP + 6}" fill="#64748b" font-size="8" text-anchor="middle">9h</text>
+          <text x="15" y="${topP + cH / 2 + 3}" fill="#64748b" font-size="8" text-anchor="middle">5h</text>
+          <text x="15" y="${topP + cH + 2}" fill="#64748b" font-size="8" text-anchor="middle">0h</text>
+          ${bars}
+        </svg>`;
+      }
+
+      /* =====================================================================
+         8. COMPASS-ORIENTED BLUEPRINT SVG (EXACT SMC ROTATION)
+         ===================================================================== */
+      function renderBlueprint() {
+        const u = selObj(), wrap = document.getElementById("blueprintWrap"); if (!u) return;
+        if (!u.outer || state.mode !== "COMBINED" || !u.tf) {
+          document.getElementById("bpSub").textContent = u.ots ? "Inner OTS flat cannot use the Black Ink 3BHK/4BHK plan" : "Switch to Combined (2+2 BHK) to view rotated 3BHK/4BHK blueprints";
+          document.getElementById("bpTag").textContent = u.ots ? "OTS Split" : "2 BHK";
+          wrap.innerHTML = `<div class="bp-note" style="padding:28px 18px; text-align:center;">${u.ots ? "<b>Why no floor plan?</b> This pair wraps around a deep shared 11:1 OTS shaft, so Black Ink's rectangular layout cannot fit here." : "Viewing a single 2 BHK (carpet 60.04 m², Store 1.30 × 1.22 m). Select <b>Combined (2+2 BHK)</b> above to see the exact compass-rotated 3 BHK / 4 BHK blueprint."}</div>`;
+          return;
+        }
+        document.getElementById("bpSub").textContent = u.tfLabel;
+        document.getElementById("bpTag").textContent = `${u.code} • ${state.layout}`;
+
+        const is3 = state.layout === "3BHK";
+        const cw = document.getElementById("chkCornerWin").checked;
+        const deck = is3 ? state.deckOpt : "NONE";
+        const sun = getSun(state.day, state.timeMin / 60);
+        const ev = evalUnit(u, state.floor, sun, activeTowers(), getOpts());
+        const lit = new Set(), part = new Set();
+        u.faces.forEach((f, i) => { if (ev.states[i] === "lit") lit.add(f.dir); if (ev.states[i] === "overhang" || ev.states[i] === "parapet") part.add(f.dir); });
+
+        const rooms = [
+          { u0:0.00, v0:0.00, u1:0.17, v1:0.44, lbl:"STAIR", sub:"UP/DN", fill:"#18233a", s:"#475569" },
+          { u0:0.00, v0:0.44, u1:0.17, v1:0.62, lbl:"DOOR", sub:"ENTRY", fill:"rgba(16,185,129,0.24)", s:"#10b981" },
+          { u0:0.00, v0:0.62, u1:0.17, v1:1.00, lbl:"LIFT", sub:"LOBBY", fill:"#18233a", s:"#475569" },
+          { u0:0.17, v0:0.00, u1:0.60, v1:0.40, lbl:"LIVING", sub:"19'-4\"×21'-4\"", fill:"#0f2440", s:"#38bdf8" },
+          { u0:0.60, v0:0.00, u1:1.00, v1:0.31, lbl:"BED-01", sub:"11'×13'-4\"", fill:"#1b2c46", s:"#94a3b8", end:true },
+          { u0:0.60, v0:0.31, u1:1.00, v1:0.44, lbl:"A.TOI", sub:"13'-2\"×4'-6\"", fill:"#2c2340", s:"#a78bfa" },
+          { u0:0.17, v0:0.40, u1:0.60, v1:0.66, lbl:"KITCHEN", sub:"16'-6\"×9'-3\"", fill:"#282b3f", s:"#fbbf24" },
+          { u0:0.60, v0:0.44, u1:0.85, v1:0.69, lbl:"WASH", sub:"5'-2\"×12'-5\"", fill:"rgba(56,189,248,0.18)", s:"#38bdf8" },
+          { u0:0.60, v0:0.69, u1:0.80, v1:0.80, lbl:"C.TOI", sub:"6'-4\"×4'-6\"", fill:"#3b1d2a", s:"#f43f5e" },
+          { u0:0.80, v0:0.69, u1:1.00, v1:0.80, lbl:"A.TOI", sub:"6'-6\"×4'-6\"", fill:"#2c2340", s:"#a78bfa" },
+          is3 ? { u0:0.17, v0:0.66, u1:0.40, v1:0.78, lbl:"STORE", sub:"6'-2\"×4'-6\"", fill:"rgba(16,185,129,0.28)", s:"#10b981" }
+              : { u0:0.17, v0:0.66, u1:0.60, v1:0.73, lbl:"VERT. STORE", sub:"Shallow", fill:"rgba(244,63,94,0.22)", s:"#f43f5e" },
+          is3 ? (deck === "OPT_A"
+              ? { u0:0.17, v0:0.78, u1:0.60, v1:1.00, lbl:"DECK (OPT A)", sub:"~135 sq.ft • Drop 30mm", fill:"rgba(16,185,129,0.22)", s:"#10b981", deckType:"A" }
+              : { u0:0.17, v0:0.78, u1:0.60, v1:1.00, lbl:"FAMILY", sub:"10'×13'-9\"", fill:"#132b40", s:"#64748b" })
+              : { u0:0.17, v0:0.73, u1:0.60, v1:1.00, lbl:"BED-02", sub:"11'×13'-4\"", fill:"#1b2c46", s:"#94a3b8" },
+          { u0:0.60, v0:0.80, u1:0.78, v1:1.00, lbl:"BED-03", sub:"10'×10'", fill:"#1b2c46", s:"#94a3b8" },
+          { u0:0.78, v0:0.80, u1:1.00, v1:1.00, lbl:"BED-04", sub:"10'×13'-4\"", fill:"#1b2c46", s:"#94a3b8", end:true }
+        ];
+
+        const S = 350, pad = 34, D = S - pad * 2;
+        const pt = (uu, vv) => { const { rx, ry } = u.tf(uu, vv); return { x: pad + rx * D, y: pad + ry * D }; };
+
+        const rects = rooms.map(r => {
+          const a = pt(r.u0, r.v0), b = pt(r.u1, r.v1);
+          const x = Math.min(a.x, b.x), y = Math.min(a.y, b.y), w = Math.abs(b.x - a.x), h = Math.abs(b.y - a.y);
+          let endLine = "";
+          if (r.end) {
+            const p1 = pt(1, r.v0 + 0.04), p2 = pt(1, r.v1 - 0.04);
+            endLine = `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="${cw ? '#10b981' : '#f43f5e'}" stroke-width="5" stroke-linecap="round"/>`;
+          }
+          if (r.deckType === "A") {
+            const rail1 = pt(0.17, 1.00), rail2 = pt(0.60, 1.00);
+            const door1 = pt(0.17, 0.78), door2 = pt(0.60, 0.78);
+            const door3 = pt(0.60, 0.78), door4 = pt(0.60, 1.00);
+            return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${r.fill}" stroke="${r.s}" stroke-width="1.5" stroke-dasharray="4,2"/>
+              <line x1="${rail1.x}" y1="${rail1.y}" x2="${rail2.x}" y2="${rail2.y}" stroke="#10b981" stroke-width="4" stroke-linecap="round"/>
+              <line x1="${door1.x}" y1="${door1.y}" x2="${door2.x}" y2="${door2.y}" stroke="#38bdf8" stroke-width="3" stroke-dasharray="5,3"/>
+              <line x1="${door3.x}" y1="${door3.y}" x2="${door4.x}" y2="${door4.y}" stroke="#38bdf8" stroke-width="3" stroke-dasharray="5,3"/>
+              <text x="${x + w / 2}" y="${y + h / 2 - 2}" fill="#6ee7b7" font-size="8.2" font-weight="800" text-anchor="middle">${r.lbl}</text>
+              <text x="${x + w / 2}" y="${y + h / 2 + 8}" fill="#a7f3d0" font-size="6.1" text-anchor="middle">${r.sub}</text>`;
+          }
+          return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${r.fill}" stroke="${r.s}" stroke-width="1.15"/>
+            <text x="${x + w / 2}" y="${y + h / 2 - (h > 28 && w > 42 ? 2 : -3)}" fill="#f8fafc" font-size="${w < 44 || h < 26 ? 7 : 8.4}" font-weight="800" text-anchor="middle">${r.lbl}</text>
+            ${h > 28 && w > 42 ? `<text x="${x + w / 2}" y="${y + h / 2 + 8}" fill="#94a3b8" font-size="6.3" text-anchor="middle">${r.sub}</text>` : ""}${endLine}`;
+        }).join("");
+
+        let deckBOverlay = "";
+        if (deck === "OPT_B") {
+          const bA = pt(0.35, 0.00), bB = pt(0.60, 0.19);
+          const bx = Math.min(bA.x, bB.x), by = Math.min(bA.y, bB.y), bw = Math.abs(bB.x - bA.x), bh = Math.abs(bB.y - bA.y);
+          const r1 = pt(0.35, 0.00), r2 = pt(0.60, 0.00);
+          const d1 = pt(0.35, 0.19), d2 = pt(0.60, 0.19);
+          const d3 = pt(0.35, 0.00), d4 = pt(0.35, 0.19);
+          deckBOverlay = `
+            <rect x="${bx}" y="${by}" width="${bw}" height="${bh}" fill="rgba(16,185,129,0.28)" stroke="#10b981" stroke-width="1.5" stroke-dasharray="4,2"/>
+            <line x1="${r1.x}" y1="${r1.y}" x2="${r2.x}" y2="${r2.y}" stroke="#10b981" stroke-width="4" stroke-linecap="round"/>
+            <line x1="${d1.x}" y1="${d1.y}" x2="${d2.x}" y2="${d2.y}" stroke="#38bdf8" stroke-width="3.2" stroke-dasharray="5,3"/>
+            <line x1="${d3.x}" y1="${d3.y}" x2="${d4.x}" y2="${d4.y}" stroke="#38bdf8" stroke-width="3.2" stroke-dasharray="5,3"/>
+            <text x="${bx + bw / 2}" y="${by + bh / 2 - 2}" fill="#6ee7b7" font-size="6.8" font-weight="800" text-anchor="middle">DECK (OPT B)</text>
+            <text x="${bx + bw / 2}" y="${by + bh / 2 + 7}" fill="#a7f3d0" font-size="5.6" text-anchor="middle">3–4 ft inward</text>`;
+        }
+
+        const edge = (d, x1, y1, x2, y2) => lit.has(d) ? `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#fde047" stroke-width="4.5" stroke-linecap="round"/>`
+          : (part.has(d) ? `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#fb923c" stroke-width="3" stroke-dasharray="6,4"/>` : "");
+
+        const deckBar = is3 ? `
+          <div style="display:flex; justify-content:center; margin-bottom:2px;">
+            <div class="seg" id="deckOptGroup">
+              <button class="${deck === 'NONE' ? 'active' : ''}" data-deck="NONE">Original Plan</button>
+              <button class="${deck === 'OPT_A' ? 'active' : ''}" data-deck="OPT_A">Option A: Family → Deck</button>
+              <button class="${deck === 'OPT_B' ? 'active' : ''}" data-deck="OPT_B">Option B: Deep Living Deck</button>
+            </div>
+          </div>` : "";
+
+        const deckNote = !is3 ? "" : (deck === "OPT_A"
+          ? `<div class="bp-note"><b>Option A — Covered Loggia Deck (~135 sq.ft.):</b> Converts <b>FAMILY SEATING (10'-0"×13'-9")</b> inside the existing RCC slab. Outer boundary = <b>1.2m glass/MS railing</b> (<span style="color:#10b981;">━━</span>); inner boundary = <b>sliding/bi-fold glass doors</b> (<span style="color:#38bdf8;">╌╌</span>). Floor dropped 25–40 mm with waterproofing &amp; RWP drain.</div>`
+          : (deck === "OPT_B"
+            ? `<div class="bp-note"><b>Option B — Deep Living Sit-Out Deck:</b> Shifts the living-room sliding glass partition <b>3–4 ft inward</b> next to <b>BED-01</b> (<span style="color:#38bdf8;">╌╌</span>) with outer railing (<span style="color:#10b981;">━━</span>), keeping <b>FAMILY SEATING</b> fully intact as a closed room.</div>`
+            : ""));
+
+        wrap.innerHTML = `
+          ${deckBar}
+          <svg viewBox="0 0 ${S} ${S}" style="width:100%; max-width:390px; height:auto; margin:0 auto; display:block; background:#070c16; border:1px solid var(--border); border-radius:12px;">
+            <text x="${S / 2}" y="17" fill="#fde047" font-size="10.5" font-weight="800" text-anchor="middle">N ↑ ${lit.has("N") ? "☀ SUNLIT" : ""}</text>
+            <text x="${S / 2}" y="${S - 10}" fill="#94a3b8" font-size="9.5" font-weight="700" text-anchor="middle">S ${lit.has("S") ? "☀ SUNLIT" : ""}</text>
+            <text x="14" y="${S / 2}" fill="#94a3b8" font-size="9.5" font-weight="700" text-anchor="middle" transform="rotate(-90 14 ${S / 2})">W ${lit.has("W") ? "☀" : ""}</text>
+            <text x="${S - 12}" y="${S / 2}" fill="#94a3b8" font-size="9.5" font-weight="700" text-anchor="middle" transform="rotate(90 ${S - 12} ${S / 2})">E ${lit.has("E") ? "☀" : ""}</text>
+            ${edge("N", pad, pad - 5, pad + D, pad - 5)}${edge("S", pad, pad + D + 5, pad + D, pad + D + 5)}
+            ${edge("W", pad - 5, pad, pad - 5, pad + D)}${edge("E", pad + D + 5, pad, pad + D + 5, pad + D)}
+            ${rects}${deckBOverlay}
+          </svg>
+          <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:8px 14px; font-size:10.8px; color:var(--text-muted);">
+            <span><b style="color:#fde047;">━━</b> Direct sun (${fmtTime(state.timeMin)})</span>
+            <span><b style="color:#10b981;">━━</b> Safety railing (1.2m)</span>
+            <span><b style="color:#38bdf8;">╌╌</b> Sliding glass door</span>
+            <span><b style="color:${cw ? '#10b981' : '#f43f5e'};">━━</b> Corner end wall</span>
+          </div>
+          ${deckNote}
+          <div class="bp-note"><b>Quick Interior Upgrades:</b> (1) Move TV off the gas-stove wall &amp; duct chimney out through <b>WASH</b>. (2) Exhaust <b>C. TOI</b> past Wash so smells don't enter laundry. (3) Turn the far end of the <b>13'-2" A.TOI</b> into a dry wardrobe/linen closet.</div>`;
+
+        document.querySelectorAll("#deckOptGroup button").forEach(b => b.addEventListener("click", () => {
+          state.deckOpt = b.dataset.deck;
+          renderBlueprint();
+        }));
+      }
+
+      /* =====================================================================
+         9. REPORT CARD, HEATMAP, TABLE, CHECKLIST & PREFERENCES
+         ===================================================================== */
+      function applyTheme(t) {
+        document.documentElement.setAttribute("data-theme", t);
+        const btn = document.getElementById("themeBtn");
+        if (btn) btn.textContent = t === "dark" ? "☀ Light Mode" : "🌙 Dark Mode";
+        try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
+      }
+
+      function loadPrefs() {
+        try {
+          const savedTheme = localStorage.getItem(THEME_KEY);
+          if (savedTheme === "light" || savedTheme === "dark") applyTheme(savedTheme);
+          else applyTheme("dark");
+        } catch (e) { applyTheme("dark"); }
+
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const arr = JSON.parse(raw);
+            if (Array.isArray(arr)) state.checked = new Set(arr);
+          }
+        } catch (e) {}
+      }
+
+      function saveChecklist() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.checked])); } catch (e) {}
+      }
+
+      function tlHTML(arr) {
+        const c = { l: "#f59e0b", o: "#fb923c", p: "#f97316", h: "#64748b", b: "#1e293b", s: "#38bdf8", n: "#070c16" };
+        return `<div class="tl-strip">${arr.map(k => `<div class="tl-seg" style="background:${c[k] || "#0f172a"};"></div>`).join("")}</div>`;
+      }
+
+      function renderDossier() {
+        const u = selObj();
+        if (!u) return;
+        document.getElementById("rankPill").textContent = `Rank #${u.globalRank} / ${CACHE.length}`;
+        document.getElementById("dosSub").textContent = `${state.mode === "COMBINED" ? `${state.layout} Combined Pair` : "Single 2 BHK"} • ${u.exposed}`;
+
+        const f1 = CACHE.find(x => x.code === u.code && x.floor === 1);
+        const f9 = CACHE.find(x => x.code === u.code && x.floor === Math.min(9, u.maxFl));
+        const fTop = CACHE.find(x => x.code === u.code && x.floor === u.maxFl);
+        const col = colScore(u.total);
+
+        document.getElementById("dossierBody").innerHTML = `
+          <div class="r-head">
+            <div>
+              <div class="r-title">${u.label} <span style="color:var(--gold);">@ ${ord(u.floor)} Fl.</span></div>
+              <div class="r-sub">Window z = <b>${u.zEval.toFixed(1)}m</b> • ${u.outer ? "Outer Corner ✓" : "Inner OTS"}${u.isRefuge ? " • <b style='color:var(--violet);'>Refuge</b>" : ""}${u.isTop ? " • <b style='color:var(--bad);'>Top Roof</b>" : ""}</div>
+            </div>
+            <div class="r-score" style="border-color:${col}; background:${col}22;">
+              <strong style="color:${col};">${u.total}</strong><small>/100</small>
+            </div>
+          </div>
+
+          <div class="fl-cmp">
+            ${[["1st Fl. (Deck)", f1], [f9 ? `${ord(f9.floor)} Fl. (Prime)` : "", f9], [fTop ? `Top (${fTop.floor}th)` : "", fTop]].map(([lbl, o]) => o ? `
+              <button class="${o.floor === u.floor ? "active" : ""}" onclick="window.__pick('${o.code}', ${o.floor})">
+                <b>${lbl}</b><span>${o.total}/100</span><small>${o.sunDec}h Dec Sun</small>
+              </button>` : "").join("")}
+          </div>
+
+          <div class="tl-card">
+            <div style="display:flex; justify-content:space-between; font-size:11.2px; margin-bottom:2px;">
+              <b>Direct Sun Timeline (05:30–19:30 IST)</b>
+              <span style="color:var(--gold-bright); font-family:var(--mono);">Avg ${u.sunAvg}h</span>
+            </div>
+            <div style="font-size:10px; color:var(--text-muted); display:flex; justify-content:space-between;">
+              <span>Jun 21: ${u.sunJun}h</span><span>Mar 21: ${u.sunEq}h</span><span>Dec 21: <b style="color:var(--text);">${u.sunDec}h</b></span>
+            </div>
+            <div style="font-size:9px; color:var(--text-dim); margin-top:4px;">Summer (Jun 21)</div>${tlHTML(u.timelines.jun)}
+            <div style="font-size:9px; color:var(--text-dim); margin-top:4px;">Equinox (Mar/Sep)</div>${tlHTML(u.timelines.eq)}
+            <div style="font-size:9px; color:var(--text-dim); margin-top:4px;">Winter (Dec 21)</div>${tlHTML(u.timelines.dec)}
+            <div class="tl-axis"><span>5:30 AM</span><span>12:39 PM</span><span>7:30 PM</span></div>
+          </div>
+
+          <div class="bars">
+            ${[
+              ["Sun & Winter Balance", u.sunScore],
+              ["Wind & Cross-Breeze", u.vent],
+              ["Quietness (Low Noise)", u.noise],
+              ["Cleanliness (STP / OTS)", u.hygiene],
+              ["Thermal (Cool Summer)", u.thermal],
+              ["Vastu Alignment", u.vastu],
+              ["Resale & Livability", u.resale]
+            ].map(([lbl, v]) => `
+              <div>
+                <div class="bar-line"><span>${lbl}</span><b style="font-family:var(--mono); color:${colScore(v)};">${v}/100</b></div>
+                <div class="bar-track"><div class="bar-fill" style="width:${v}%; background:${colScore(v)};"></div></div>
+              </div>`).join("")}
+          </div>
+
+          ${u.entryVastu ? `
+          <div class="vastu-box">
+            <div><span>Main Door</span><b>${u.entryVastu}</b></div>
+            <div><span>Master Bed</span><b>${u.masterVastu}</b></div>
+            <div><span>Kitchen</span><b>${u.kitchenVastu}</b></div>
+            <div><span>Toilets &amp; Store</span><b>${u.toiletVastu}</b></div>
+          </div>` : ""}
+
+          <div class="pc-grid">
+            <div class="pc pro"><h5>Key Strengths</h5><ul>${(u.pros || []).map(p => `<li>${p}</li>`).join("")}</ul></div>
+            <div class="pc con"><h5>Honest Watchouts</h5><ul>${(u.cons || []).map(c => `<li>${c}</li>`).join("")}</ul></div>
+          </div>`;
+      }
+
+      function renderHeatmap() {
+        const units = state.mode === "COMBINED"
+          ? COMBINED_OUTER
+          : ["A-04","G-04","E-01","A-03","G-03","D-03","B-04","E-02","F-04","C-03"].map(c => SINGLE_LIST.find(s => s.code === c)).filter(Boolean);
+
+        let html = `<table class="hm"><thead><tr><th>Flat / Pair</th>${Array.from({ length: 13 }, (_, i) => `<th>${i + 1}${REFUGE.has(i + 1) ? '<span style="color:var(--violet);">R</span>' : ""}</th>`).join("")}</tr></thead><tbody>`;
+        units.forEach(u => {
+          html += `<tr><td><b style="color:var(--text);">${u.code}</b><div style="font-size:9.3px; color:var(--text-muted);">${u.exposed}</div></td>`;
+          for (let fl = 1; fl <= 13; fl++) {
+            const r = CACHE.find(x => x.code === u.code && x.floor === fl);
+            if (!r) { html += `<td><div class="hm-btn hm-na">—</div></td>`; continue; }
+            const cls = r.total >= 76 ? "hm-top" : (r.total >= 64 ? "hm-good" : (r.total >= 50 ? "hm-mid" : "hm-low"));
+            const isSel = r.code === state.selectedCode && r.floor === state.floor;
+            html += `<td><button class="hm-btn ${cls} ${isSel ? "sel" : ""}" onclick="window.__pick('${r.code}', ${fl})" title="${r.label} @ Fl.${fl}: Score ${r.total}/100 | Dec Sun ${r.sunDec}h"><b>${r.total}</b><span>${r.sunDec}h</span></button></td>`;
+          }
+          html += `</tr>`;
+        });
+        html += `</tbody></table>`;
+        document.getElementById("heatmapWrap").innerHTML = html;
+
+        const best = [...CACHE].filter(x => x.outer && !x.isRefuge && !x.isTop).sort((a, b) => b.total - a.total)[0];
+        if (best) {
+          document.getElementById("heatmapFoot").innerHTML =
+            `🏆 <b>Top Prime Pick (${PROFILES[state.profile].label}):</b> <b style="color:var(--good);">${best.label} @ ${ord(best.floor)} Floor</b> — Score <b>${best.total}/100</b> (${best.sunDec}h Dec winter sun, ${best.sunAvg}h annual avg, Quiet ${best.noise}, Vastu ${best.vastu}).`;
+        }
+      }
+
+      function renderTable() {
+        const scope = document.getElementById("tblScope").value;
+        const type = document.getElementById("tblType").value;
+        const skipR = document.getElementById("chkSkipRefuge").checked;
+        const skipT = document.getElementById("chkSkipTop").checked;
+
+        let rows = CACHE.filter(r => {
+          if (scope === "CURRENT_FL" && r.floor !== state.floor) return false;
+          if (type === "OUTER" && !r.outer) return false;
+          if (type === "INNER" && r.outer) return false;
+          if (skipR && r.isRefuge) return false;
+          if (skipT && r.isTop) return false;
+          return true;
+        });
+
+        rows.sort((a, b) => {
+          const k = state.sortKey, va = a[k], vb = b[k];
+          if (typeof va === "string") return state.sortAsc ? va.localeCompare(vb) : vb.localeCompare(va);
+          return state.sortAsc ? va - vb : vb - va;
+        });
+        if (scope === "TOP_ALL") rows = rows.slice(0, 36);
+
+        document.getElementById("rankTbody").innerHTML = rows.map(r => `
+          <tr class="${r.code === state.selectedCode && r.floor === state.floor ? "sel" : ""}" onclick="window.__pick('${r.code}', ${r.floor})">
+            <td style="color:var(--text-muted);">#${r.globalRank}</td>
+            <td><b>${r.label}</b> ${r.outer ? '<span style="color:var(--good);">★</span>' : ""}</td>
+            <td>${ord(r.floor)}${r.isRefuge ? '<span class="badge-r">R</span>' : ""}${r.isTop ? '<span class="badge-t">Top</span>' : ""}</td>
+            <td style="color:var(--text-muted);">${r.exposed}</td>
+            <td>${r.sunJun}</td>
+            <td>${r.sunEq}</td>
+            <td><b>${r.sunDec}</b></td>
+            <td style="color:var(--gold-bright); font-weight:700;">${r.sunAvg}</td>
+            <td class="${clsScore(r.vent)}">${r.vent}</td>
+            <td class="${clsScore(r.noise)}">${r.noise}</td>
+            <td class="${clsScore(r.hygiene)}">${r.hygiene}</td>
+            <td class="${clsScore(r.thermal)}">${r.thermal}</td>
+            <td class="${clsScore(r.vastu)}">${r.vastu}</td>
+            <td class="${clsScore(r.resale)}">${r.resale}</td>
+            <td class="${clsScore(r.total)}" style="font-size:13px;">${r.total}</td>
+          </tr>`).join("");
+      }
+
+      function renderChecklist() {
+        document.getElementById("checklistGrid").innerHTML = CHECKLIST.map((item, i) => {
+          const done = state.checked.has(i);
+          return `<label class="chk-card ${done ? "done" : ""}">
+            <input type="checkbox" data-idx="${i}" ${done ? "checked" : ""} />
+            <div><b>${i + 1}. ${item.t}</b><span>${item.d}</span></div>
+          </label>`;
+        }).join("");
+        document.getElementById("chkProgress").textContent = `${state.checked.size} / ${CHECKLIST.length} checked`;
+        document.querySelectorAll("#checklistGrid input").forEach(inp => {
+          inp.addEventListener("change", e => {
+            const idx = parseInt(e.target.dataset.idx, 10);
+            if (e.target.checked) state.checked.add(idx); else state.checked.delete(idx);
+            saveChecklist();
+            renderChecklist();
+          });
+        });
+      }
+
+      function renderAll() {
+        try {
+          renderPodium(); drawMain(); drawSection(); renderFloorCurve();
+          renderBlueprint(); renderDossier(); renderHeatmap(); renderTable();
+        } catch (err) { showErr(err && err.message ? err.message : String(err)); }
+      }
+
+      window.__pick = function (code, fl) {
+        state.selectedCode = code; state.floor = fl;
+        document.getElementById("floorSlider").value = fl;
+        updateFloorUI(); syncSectionDropdown(); renderAll();
+      };
+
+      /* =====================================================================
+         10. EVENT BINDINGS & ANIMATION LOOP
+         ===================================================================== */
+      function bind() {
+        document.getElementById("themeBtn").addEventListener("click", () => {
+          applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+        });
+
+        document.querySelectorAll("#profileBar button").forEach(b => b.addEventListener("click", () => {
+          document.querySelectorAll("#profileBar button").forEach(x => x.classList.remove("active"));
+          b.classList.add("active"); state.profile = b.dataset.profile; recompute(); renderAll();
+        }));
+
+        document.querySelectorAll("#modeGroup button").forEach(b => b.addEventListener("click", () => {
+          document.querySelectorAll("#modeGroup button").forEach(x => x.classList.remove("active"));
+          b.classList.add("active"); state.mode = b.dataset.mode;
+          state.selectedCode = state.mode === "COMBINED" ? "A-04+03" : "A-04";
+          document.getElementById("layoutGroup").style.display = state.mode === "COMBINED" ? "inline-flex" : "none";
+          recompute(); renderAll();
+        }));
+
+        document.querySelectorAll("#layoutGroup button").forEach(b => b.addEventListener("click", () => {
+          document.querySelectorAll("#layoutGroup button").forEach(x => x.classList.remove("active-sky"));
+          b.classList.add("active-sky"); state.layout = b.dataset.layout; recompute(); renderAll();
+        }));
+
+        document.querySelectorAll("#viewModeGroup button").forEach(b => b.addEventListener("click", () => {
+          document.querySelectorAll("#viewModeGroup button").forEach(x => x.classList.remove("active"));
+          b.classList.add("active"); state.viewMode = b.dataset.view;
+          const is3 = state.viewMode === "ISO3D";
+          document.getElementById("camBtns").style.display = is3 ? "flex" : "none";
+          document.getElementById("stageHintText").innerHTML = is3 ? "<b>3D Orbit:</b> Drag to rotate around towers • Glowing block = selected flat" : "<b>2D Map:</b> Click any flat to inspect • Bright yellow edge = sunlit glass";
+          document.getElementById("hudHint").textContent = is3 ? "Drag to spin • +/− to zoom" : "Click any flat footprint";
+          drawMain();
+        }));
+
+        document.getElementById("btnZoomIn").addEventListener("click", () => { state.zoom = Math.min(2.1, state.zoom * 1.15); drawIso3D(); });
+        document.getElementById("btnZoomOut").addEventListener("click", () => { state.zoom = Math.max(0.6, state.zoom / 1.15); drawIso3D(); });
+        document.getElementById("btnResetCam").addEventListener("click", () => { state.yaw = -0.62; state.pitch = 0.56; state.zoom = 1.0; drawIso3D(); });
+
+        mainCanvas.addEventListener("mousedown", e => { state.dragging = true; state.moved = false; state.lastX = e.clientX; state.lastY = e.clientY; });
+        window.addEventListener("mousemove", e => {
+          if (!state.dragging || state.viewMode !== "ISO3D") return;
+          const dx = e.clientX - state.lastX, dy = e.clientY - state.lastY;
+          if (Math.abs(dx) + Math.abs(dy) > 2) state.moved = true;
+          state.lastX = e.clientX; state.lastY = e.clientY;
+          state.yaw += dx * 0.008; state.pitch = Math.max(0.18, Math.min(1.38, state.pitch + dy * 0.007));
+          drawIso3D();
+        });
+        window.addEventListener("mouseup", () => { state.dragging = false; });
+
+        mainCanvas.addEventListener("touchstart", e => {
+          if (e.touches.length === 1) { state.dragging = true; state.moved = false; state.lastX = e.touches[0].clientX; state.lastY = e.touches[0].clientY; }
+        }, { passive: true });
+        mainCanvas.addEventListener("touchmove", e => {
+          if (!state.dragging || state.viewMode !== "ISO3D" || e.touches.length !== 1) return;
+          const dx = e.touches[0].clientX - state.lastX, dy = e.touches[0].clientY - state.lastY;
+          if (Math.abs(dx) + Math.abs(dy) > 2) state.moved = true;
+          state.lastX = e.touches[0].clientX; state.lastY = e.touches[0].clientY;
+          state.yaw += dx * 0.009; state.pitch = Math.max(0.18, Math.min(1.38, state.pitch + dy * 0.008));
+          drawIso3D();
+        }, { passive: true });
+        mainCanvas.addEventListener("touchend", () => { state.dragging = false; });
+
+        mainCanvas.addEventListener("click", e => {
+          if (state.viewMode !== "PLAN2D" || state.moved) return;
+          const r = mainCanvas.getBoundingClientRect();
+          const wx = (e.clientX - r.left - t2D.ox) / t2D.scale;
+          const wy = (t2D.oy - (e.clientY - r.top)) / t2D.scale;
+          const hit = (state.mode === "COMBINED" ? COMBINED_LIST : SINGLE_LIST).find(u => wx >= u.x0 && wx <= u.x1 && wy >= u.y0 && wy <= u.y1);
+          if (hit) window.__pick(hit.code, Math.min(state.floor, maxFloorsMap()[hit.wing]));
+        });
+
+        document.getElementById("floorSlider").addEventListener("input", e => { state.floor = parseInt(e.target.value, 10); updateFloorUI(); renderAll(); });
+        document.querySelectorAll(".fl-quick").forEach(b => b.addEventListener("click", () => { state.floor = parseInt(b.dataset.fl, 10); document.getElementById("floorSlider").value = state.floor; updateFloorUI(); renderAll(); }));
+
+        document.querySelectorAll(".season-btn").forEach(b => b.addEventListener("click", () => {
+          document.querySelectorAll(".season-btn").forEach(x => x.classList.remove("active"));
+          b.classList.add("active"); state.day = parseInt(b.dataset.day, 10);
+          document.getElementById("daySlider").value = state.day;
+          document.getElementById("dateLabel").textContent = fmtDate(state.day);
+          drawMain(); drawSection(); renderBlueprint();
+        }));
+        document.getElementById("daySlider").addEventListener("input", e => {
+          state.day = parseInt(e.target.value, 10);
+          document.getElementById("dateLabel").textContent = fmtDate(state.day);
+          document.querySelectorAll(".season-btn").forEach(b => b.classList.toggle("active", parseInt(b.dataset.day, 10) === state.day));
+          drawMain(); drawSection(); renderBlueprint();
+        });
+        document.getElementById("timeSlider").addEventListener("input", e => {
+          state.timeMin = parseInt(e.target.value, 10);
+          document.getElementById("timeLabel").textContent = fmtTime(state.timeMin);
+          drawMain(); drawSection(); renderBlueprint();
+        });
+        document.getElementById("playBtn").addEventListener("click", () => {
+          state.playing = !state.playing;
+          const b = document.getElementById("playBtn");
+          b.textContent = state.playing ? "⏸ Pause" : "▶ Play";
+          b.classList.toggle("playing", state.playing);
+        });
+        document.getElementById("speedBtn").addEventListener("click", () => {
+          state.speed = state.speed === 1 ? 3 : (state.speed === 3 ? 6 : 1);
+          document.getElementById("speedBtn").textContent = `${state.speed}×`;
+        });
+
+        document.getElementById("tiltSlider").addEventListener("input", e => {
+          state.siteTiltDeg = parseInt(e.target.value, 10);
+          document.getElementById("tiltLabel").textContent = `${state.siteTiltDeg > 0 ? "+" : ""}${state.siteTiltDeg}°`;
+          recompute(); renderAll();
+        });
+
+        document.getElementById("sectionFaceSelect").addEventListener("change", e => { state.sectionFaceIdx = parseInt(e.target.value, 10); drawSection(); });
+
+        ["chkOverhang","chkParapet","chkHaze","chkMonsoon","chkCornerWin","chkFG13","chkNbW","chkNbE","chkNbN"].forEach(id => {
+          document.getElementById(id).addEventListener("change", () => { recompute(); renderAll(); });
+        });
+        ["chkWind","chkNoise","chkBugs"].forEach(id => document.getElementById(id).addEventListener("change", drawMain));
+        ["tblScope","tblType","chkSkipRefuge","chkSkipTop"].forEach(id => document.getElementById(id).addEventListener("change", renderTable));
+        document.querySelectorAll("#rankTable th[data-sort]").forEach(th => th.addEventListener("click", () => {
+          const k = th.dataset.sort;
+          if (state.sortKey === k) state.sortAsc = !state.sortAsc;
+          else { state.sortKey = k; state.sortAsc = (k === "label" || k === "exposed" || k === "globalRank"); }
+          renderTable();
+        }));
+        window.addEventListener("resize", () => { drawMain(); drawSection(); });
+      }
+
+      let last = 0, looped = false, ready = false;
+      function loop(ts) {
+        const dt = last ? Math.min(0.08, (ts - last) / 1000) : 0.016;
+        last = ts;
+        let dirty = false;
+        if (state.viewMode === "PLAN2D" && document.getElementById("chkWind").checked) { state.windPhase += dt; dirty = true; }
+        if (state.playing) {
+          state.timeMin += dt * 18 * state.speed;
+          if (state.timeMin > 1170) state.timeMin = 330;
+          document.getElementById("timeSlider").value = Math.round(state.timeMin);
+          document.getElementById("timeLabel").textContent = fmtTime(state.timeMin);
+          dirty = true;
+        }
+        if (dirty) {
+          try { drawMain(); if (state.playing) { drawSection(); renderBlueprint(); } } catch (e) {}
+        }
+        requestAnimationFrame(loop);
+      }
+
+      function init() {
+        if (ready) return;
+        ready = true;
+        try { loadPrefs(); bind(); renderChecklist(); recompute(); renderAll(); }
+        catch (err) { showErr(err && err.message ? err.message : String(err)); }
+        if (!looped) { looped = true; requestAnimationFrame(loop); }
+      }
+
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+      else init();
+      window.addEventListener("load", init);
+    })();
+  </script>
+</body>
+</html>
